@@ -19,6 +19,7 @@ from bot.handlers.commands import start, repos, status, agents_cmd, help_cmd, st
 from bot.handlers.build_task import handle_message
 from services.health_service import run_health_server
 from services.patrol_supervisor import start_supervised_patrol
+from services.keepalive_pinger import start_keepalive
 from core.task_engine import task_engine
 
 
@@ -43,6 +44,7 @@ async def notify_startup(application):
 
 def main():
     threading.Thread(target=run_health_server, daemon=True, name="Health-Server").start()
+    start_keepalive()
 
     try:
         recovered = task_engine.recover_interrupted_tasks()

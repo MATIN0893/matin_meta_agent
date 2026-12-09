@@ -8,6 +8,7 @@ from config.settings import GITHUB_TOKEN, GITHUB_USERNAME, RENDER_API_KEY
 from core.task_engine import task_engine
 from core.memory import memory
 from engine.agent_registry import agent_registry
+from services import keepalive_pinger
 
 logger = logging.getLogger("MATIN.HEALTH")
 START_TIME = time.time()
@@ -132,6 +133,12 @@ def get_full_health_report() -> dict:
             "github": gh_info,
             "render": {
                 "status": "ok" if RENDER_API_KEY else "no_key"
+            },
+            "keepalive": {
+                "status": "ok" if keepalive_pinger.STATS["is_alive"] else "inactive",
+                "total_runs": keepalive_pinger.STATS["total_runs"],
+                "last_run_seconds_ago": round(now - keepalive_pinger.STATS["last_run"], 1) if keepalive_pinger.STATS["last_run"] > 0 else None,
+                "last_results": keepalive_pinger.STATS["last_results"]
             }
         },
         "metrics": {
