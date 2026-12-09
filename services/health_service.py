@@ -113,6 +113,7 @@ def get_full_health_report() -> dict:
     return {
         "status": overall_status,
         "os_version": "MATIN META OS 2.0",
+        "revision": (os.getenv("RENDER_GIT_COMMIT") or os.getenv("GIT_COMMIT") or "dev")[:12],
         "cloud_24_7": True,
         "pc_dependent": False,
         "uptime_seconds": uptime,

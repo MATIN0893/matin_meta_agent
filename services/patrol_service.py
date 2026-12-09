@@ -108,7 +108,7 @@ def patrol_tick(bot):
             target.consecutive_errors += 1
             logger.warning(f"[PATROL] Обнаружен краш кода в {s_name}. Запуск Self-Heal...")
 
-            heal_result = attempt_self_heal(s_name, logs)
+            heal_result = attempt_self_heal(s_name, render_id=s_id, error_logs=logs, bot=bot)
             if heal_result.get("success"):
                 _alert(bot, f"🛠 **Self-Heal:** Применен патч для `{s_name}`! Коммит отправлен в GitHub.")
                 target.state = ServiceState.HEALTHY

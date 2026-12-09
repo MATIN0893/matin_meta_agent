@@ -1,4 +1,3 @@
-import asyncio
 import os
 import threading
 import logging
@@ -21,14 +20,6 @@ from bot.handlers.build_task import handle_message
 from services.health_service import run_health_server
 from services.patrol_supervisor import start_supervised_patrol
 from core.task_engine import task_engine
-
-
-def run_dummy_server():
-    run_health_server()
-
-
-def run_patrol(bot):
-    start_supervised_patrol(bot)
 
 
 def main():

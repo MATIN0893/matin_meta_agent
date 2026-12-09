@@ -113,7 +113,7 @@ async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"• ⏱ **SRE Patrol:** {patrol_status} (циклов: {patrol_runs})\n"
         f"• ☁️ **Облако 24/7:** Независим от ПК (Render Web)\n"
         f"• 🏭 **Зарегистрировано агентов:** {agents_count}\n"
-        f"• 📡 **Сервисов под надзором Render:** {len(render_list)}\\n\\n"
+        f"• 📡 **Сервисов под надзором Render:** {len(render_list)}\n\n"
         "**Инфраструктура:**\n"
         f"{services_block}\n\n"
         "🚀 _Автопатруль и Self-Heal активны в фоновом режиме_"
