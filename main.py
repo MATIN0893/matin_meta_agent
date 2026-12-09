@@ -22,6 +22,25 @@ from services.patrol_supervisor import start_supervised_patrol
 from core.task_engine import task_engine
 
 
+def build_revision() -> str:
+    return (os.getenv("RENDER_GIT_COMMIT") or os.getenv("GIT_COMMIT") or "dev")[:8]
+
+
+async def notify_startup(application):
+    admin_id = os.getenv("TELEGRAM_ADMIN_ID") or os.getenv("ADMIN_ID")
+    if not admin_id:
+        logger.warning("TELEGRAM_ADMIN_ID не задан — стартовое сообщение пропущено.")
+        return
+    try:
+        await application.bot.send_message(
+            chat_id=int(admin_id),
+            text=f"✅ MATIN META запущен и отвечает.\nРевизия: {build_revision()}",
+        )
+        logger.info("Стартовое сообщение отправлено администратору.")
+    except Exception as e:
+        logger.warning(f"Не удалось отправить стартовое сообщение: {e}")
+
+
 def main():
     threading.Thread(target=run_health_server, daemon=True, name="Health-Server").start()
 
@@ -55,6 +74,8 @@ def main():
             handle_message
         )
     )
+
+    app.post_init = notify_startup
 
     start_supervised_patrol(app.bot)
 
