@@ -5,6 +5,7 @@ import time
 import logging
 from config.settings import is_user_allowed
 from core.orchestrator import run_task, log_task_incident
+from core.chat_agent import maybe_handle
 from core.security import security_guard
 from core.task_engine import task_engine, TaskState
 from engine.agent_factory import agent_factory
@@ -290,6 +291,12 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await msg.edit_text(result, parse_mode="Markdown")
         except Exception as e:
             await msg.edit_text(f"❌ Ошибка при получении репозиториев: {e}")
+        return
+
+    # 7.5. Разговорный режим и действия с агентами (DeepSeek chat)
+    chat_reply = await maybe_handle(text)
+    if chat_reply:
+        await safe_deliver_result(update, None, chat_reply)
         return
 
     # 8. ПРОВЕРКА TASK LOCK: если задача уже выполняется, блокируем запуск второй

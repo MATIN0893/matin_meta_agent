@@ -287,3 +287,45 @@ def ask(
         messages.append({"role": "user", "content": "ping"})
 
     return call_llm(messages, temperature=temperature, max_tokens=max_tokens, timeout=timeout)
+
+
+def ask_openrouter(
+    messages: list,
+    model: str,
+    temperature: float = 0.3,
+    max_tokens: int = 1024,
+    timeout: float = 30.0,
+) -> str:
+    """Прямой вызов OpenRouter с указанной моделью (для чат-агента)."""
+    key = _get_env("OPENROUTER_API_KEY")
+    if not key:
+        raise RuntimeError("OPENROUTER_API_KEY не задан")
+
+    headers = {
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://matin-meta-agent.onrender.com",
+        "X-Title": "Matin Meta Agent",
+    }
+    payload = {
+        "model": model,
+        "messages": messages,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+    }
+    resp = requests.post(OPENROUTER_URL, headers=headers, json=payload, timeout=timeout)
+    if resp.status_code != 200:
+        raise RuntimeError(f"OpenRouter ({model}) HTTP {resp.status_code}: {resp.text[:160]}")
+
+    data = resp.json()
+    choice = data.get("choices", [{}])[0]
+    msg = choice.get("message", {})
+    content = (
+        msg.get("content")
+        or msg.get("reasoning")
+        or msg.get("reasoning_content")
+        or choice.get("text")
+    )
+    if not content or not str(content).strip():
+        raise RuntimeError(f"OpenRouter ({model}) вернул пустой ответ")
+    return str(content).strip()

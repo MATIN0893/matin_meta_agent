@@ -15,7 +15,7 @@ logger = logging.getLogger("MATIN.META")
 
 TG_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TG_BOT_TOKEN")
 
-from bot.handlers.commands import start, repos, status, agents_cmd, help_cmd, stop_cmd, cancel_cmd
+from bot.handlers.commands import start, repos, status, agents_cmd, help_cmd, stop_cmd, cancel_cmd, chat_cmd
 from bot.handlers.build_task import handle_message
 from services.health_service import run_health_server
 from services.patrol_supervisor import start_supervised_patrol
@@ -67,6 +67,7 @@ def main():
     app.add_handler(CommandHandler("cancel", cancel_cmd))
     app.add_handler(CommandHandler("agents", agents_cmd))
     app.add_handler(CommandHandler("help", help_cmd))
+    app.add_handler(CommandHandler("chat", chat_cmd))
 
     app.add_handler(
         MessageHandler(

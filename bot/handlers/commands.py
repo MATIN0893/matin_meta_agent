@@ -193,14 +193,37 @@ async def agents_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(text, parse_mode="Markdown")
 
 
+async def chat_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+    if not is_allowed(user_id):
+        await update.message.reply_text("⛔ Доступ ограничен.")
+        return
+
+    text = " ".join(context.args).strip() if getattr(context, "args", None) else ""
+    if not text:
+        await update.message.reply_text("💬 Напиши вопрос: `/chat что с агентами`", parse_mode="Markdown")
+        return
+
+    from core.chat_agent import chat_reply
+    reply = await chat_reply(text)
+    try:
+        await update.message.reply_text(reply, parse_mode="Markdown")
+    except Exception:
+        await update.message.reply_text(reply)
+
+
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     if not is_allowed(user_id):
         return
-
     help_text = (
         "📖 **Справка по управлению MATIN META:**\n\n"
         "Ты можешь отправлять любые инженерные задачи обычным текстом:\n\n"
+        "• **Чат с ДИПСИК (DeepSeek):**\n"
+        "  `привет`, `что с агентами?` — короткий ответ по состоянию системы\n"
+        "  `перезапусти matin-forge-cloud` — перезапуск сервиса на Render\n"
+        "  `почини matin-forge-cloud` — self-heal с коммитом в GitHub\n"
+        "  `/chat <вопрос>` — принудительно обратиться к чат-агенту\n\n"
         "• **Управление активной задачей:**\n"
         "  `СТАТУС` или `STATUS CHECK` — узнать, на какой стадии находится текущая задача\n"
         "  `СТОП` или `STOP CURRENT TASK` — немедленно прервать текущую задачу\n\n"
