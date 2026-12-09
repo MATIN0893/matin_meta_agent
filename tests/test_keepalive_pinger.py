@@ -48,9 +48,20 @@ class TestKeepalivePinger(unittest.TestCase):
         mocked.assert_called_once()
 
     def test_ping_targets_records_errors(self):
-        with patch.object(keepalive_pinger.requests, "get", side_effect=RuntimeError("boom")):
+        with patch.object(keepalive_pinger.requests, "get", side_effect=RuntimeError("boom")) as mocked, \
+                patch.object(keepalive_pinger.time, "sleep"):
             results = keepalive_pinger.ping_targets(["https://a.example/health"], timeout=5)
         self.assertIn("error", results["https://a.example/health"])
+        self.assertEqual(mocked.call_count, keepalive_pinger.MAX_ATTEMPTS)
+
+    def test_retry_on_429_then_success(self):
+        with patch.object(keepalive_pinger.requests, "get",
+                          side_effect=[FakeResponse(429), FakeResponse(200)]) as mocked, \
+                patch.object(keepalive_pinger.time, "sleep") as slept:
+            results = keepalive_pinger.ping_targets(["https://a.example/health"], timeout=5)
+        self.assertEqual(results, {"https://a.example/health": 200})
+        self.assertEqual(mocked.call_count, 2)
+        slept.assert_called_once()
 
     def test_disabled_start_returns_none(self):
         with patch.dict(os.environ, {"MATIN_KEEPALIVE_ENABLED": "0"}):

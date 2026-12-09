@@ -12,6 +12,9 @@ DEFAULT_TARGETS = (
     "https://matin-forge-cloud.onrender.com/health"
 )
 DEFAULT_INTERVAL = 300
+MAX_ATTEMPTS = 3
+RETRY_DELAY = 15.0
+RETRY_STATUSES = {429}
 
 
 def _default_targets() -> str:
@@ -48,18 +51,30 @@ def is_enabled() -> bool:
     return os.getenv("MATIN_KEEPALIVE_ENABLED", "1").lower() not in {"0", "false", "no"}
 
 
-def ping_targets(targets: "list | None" = None, timeout: float = 65.0) -> dict:
-    results = {}
-    for url in targets if targets is not None else get_targets():
+def _ping_one(url: str, timeout: float) -> "int | str":
+    last = None
+    for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             resp = requests.get(
                 url,
                 timeout=timeout,
                 headers={"User-Agent": "MATIN-Keepalive/1.0"},
             )
-            results[url] = resp.status_code
+            last = resp.status_code
+            if resp.status_code < 400 or (400 <= resp.status_code < 500 and resp.status_code not in RETRY_STATUSES):
+                return last
         except Exception as e:
-            results[url] = f"error: {e}"
+            last = f"error: {e}"
+        if attempt < MAX_ATTEMPTS:
+            logger.info(f"[KEEPALIVE] {url} -> {last}, повтор {attempt + 1}/{MAX_ATTEMPTS} через {RETRY_DELAY:.0f}с")
+            time.sleep(RETRY_DELAY)
+    return last
+
+
+def ping_targets(targets: "list | None" = None, timeout: float = 65.0) -> dict:
+    results = {}
+    for url in targets if targets is not None else get_targets():
+        results[url] = _ping_one(url, timeout)
 
     STATS["last_run"] = time.time()
     STATS["total_runs"] += 1
