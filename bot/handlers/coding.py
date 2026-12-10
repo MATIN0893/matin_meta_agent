@@ -3,9 +3,10 @@ import logging
 import os
 import re
 
-from config.settings import is_user_allowed
 from bot import ui
+from config.settings import is_user_allowed
 from core.coding_agent import run_coding_task
+from core.repo_resolver import resolve_repo
 from core.task_engine import TaskState, task_engine
 from services.coding_workspace import CodingWorkspace
 
@@ -41,7 +42,10 @@ def _parse_repo_arg(text: str) -> tuple:
     return "", text
 
 
-async def run_coding_flow(update, context, task_text: str, repo: str = "", branch: str = "main", publish=None):
+DIRECT_PUSH_RE = re.compile(r"(?i)\b(напрямую|в\s+main|в\s+master|без\s+pr|без\s+пулл|без\s+ревью|пуш\s+в\s+основн)\b")
+
+
+async def run_coding_flow(update, context, task_text: str, repo: str = "", branch: str = "main", publish=None, auto_repo: bool = False):
     user_id = update.effective_user.id
     if not is_user_allowed(user_id):
         return
@@ -64,17 +68,32 @@ async def run_coding_flow(update, context, task_text: str, repo: str = "", branc
         )
         return
 
-    repo = (repo or "").strip() or task_engine.get_last_target_repo()
-    branch = (branch or os.getenv("MATIN_CODING_BRANCH", "main")).strip() or "main"
+    base_branch = (branch or os.getenv("MATIN_CODING_BRANCH", "main")).strip() or "main"
+    extra_context = ""
+    if auto_repo and not repo:
+        resolved = await asyncio.to_thread(resolve_repo, task_text)
+        repo = resolved.get("repo", "")
+        base_branch = resolved.get("base_branch") or base_branch
+        extra_context = resolved.get("context", "")
+        logger.info(f"[CODING] repo resolved: {repo or 'new'} ({resolved.get('source')})")
+    elif repo:
+        from services.github_service import get_repo_metadata
+
+        meta = await asyncio.to_thread(get_repo_metadata, repo)
+        if meta.get("success"):
+            repo = meta.get("full_name", repo)
+            base_branch = meta.get("default_branch") or base_branch
+
+    create_pr = bool(repo) and not DIRECT_PUSH_RE.search(task_text)
     if publish is None:
-        publish = bool(WANTS_PUBLISH_RE.search(task_text))
+        publish = bool(WANTS_PUBLISH_RE.search(task_text)) or bool(repo) or auto_repo
     allow_push = bool(repo) or bool(publish)
 
     task = task_engine.create_task(user_id=user_id, command=task_text)
     if repo:
-        task_engine.set_last_target_repo(repo, branch)
+        task_engine.set_last_target_repo(repo, base_branch)
 
-    target = f"`{repo}` ({branch})" if repo else "новый проект"
+    target = f"`{repo}` ({base_branch})" if repo else "новый проект"
     msg = await ui.send(
         update,
         f"🧠 **MATIN CODER**\nЦель: {target}\nЗадача: _{task_text[:400]}_\n\nЗапускаю агента...",
@@ -92,7 +111,10 @@ async def run_coding_flow(update, context, task_text: str, repo: str = "", branc
             run_coding_task,
             task_text,
             repo=repo,
-            branch=branch,
+            branch=base_branch,
+            base_branch=base_branch,
+            create_pr=create_pr,
+            extra_context=extra_context,
             notify=notify,
             allow_push=allow_push,
             should_cancel=lambda: task.state == TaskState.CANCELLED,

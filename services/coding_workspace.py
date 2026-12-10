@@ -322,6 +322,15 @@ class CodingWorkspace:
         self.git(["config", "user.email", "matin-agent@users.noreply.github.com"])
         return "git init ok"
 
+    def create_branch(self, name: str) -> dict:
+        clean = re.sub(r"[^A-Za-z0-9._/-]", "-", (name or "").strip())[:120]
+        if not clean:
+            return {"ok": False, "output": "Пустое имя ветки.", "exit_code": -1}
+        res = self.git(["checkout", "-B", clean])
+        if res["ok"]:
+            self.branch = clean
+        return res
+
     def clone(self, depth: int = 1) -> bool:
         self.last_clone_error = ""
         if not self.repo:

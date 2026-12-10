@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import sys
 import time
 import uuid
@@ -13,19 +14,31 @@ from services.coding_workspace import CodingWorkspace
 
 logger = logging.getLogger("MATIN.CODING_AGENT")
 
-CODING_INTENT_RE = re.compile(
+FIX_INTENT_RE = re.compile(
+    r"(?i)\b(исправь|исправить|почини|починить|пофикси|фикс|перепиши|переписать|"
+    r"отрефактори|рефактор|доработай|доведи|доделай)\b"
+)
+
+BUILD_INTENT_RE = re.compile(
     r"(?i)\b(напиши|написать|создай|создать|сделай|сделать|реализуй|реализовать|"
-    r"исправь|исправить|добавь|добавить|отрефактори|перепиши|переписать|"
-    r"напиши\s+с\s+нуля|сгенерируй)\b[^.!?\n]{0,120}\b"
-    r"(код|программ\w*|скрипт\w*|функци\w*|модул\w*|тест\w*|фич\w*|бот\w*|"
-    r"сайт\w*|сервис\w*|проект\w*|игр\w*|api|cli|парсер\w*)\b"
+    r"добавь|добавить|обнови|обновить|улучши|улучшить|проверь|протестируй|"
+    r"запусти\s+тест\w*|сгенерируй|задеплой|запусти)\b"
 )
 
-PROFESSIONAL_TOOLS_RE = re.compile(
-    r"(?i)\b(терминал|shell|bash|python|git|pytest|vim|visual\s*studio|vscode|дебаг|debug)\b"
+CODE_NOUN_RE = re.compile(
+    r"(?i)\b(код|программ\w*|скрипт\w*|функци\w*|модул\w*|тест\w*|фич\w*|бот\w*|"
+    r"сайт\w*|сервис\w*|проект\w*|приложени\w*|игр\w*|api|cli|парсер\w*|"
+    r"репозитори\w*|repo\w*|баг\w*|ошибк\w*|сборк\w*|ci|docker|"
+    r"файл\w*|ветк\w*|коммит\w*|readme|телеграм-бот\w*)\b"
 )
 
-DEFAULT_MAX_STEPS = 18
+AGENT_MGMT_RE = re.compile(
+    r"(?i)(агент\w*)[^.!?\n]{0,40}\b(создай|создать|сделай|сделать|удали|удалить|"
+    r"список|покажи|настрой|переименуй)"
+    r"|\b(создай|создать|сделай|сделать|удали|удалить|покажи|настрой)\b[^.!?\n]{0,40}(агент\w*)"
+)
+
+DEFAULT_MAX_STEPS = 30
 DEFAULT_LLM_TIMEOUT = 60.0
 DEFAULT_CMD_TIMEOUT = 180
 
@@ -55,7 +68,11 @@ def is_coding_intent(text: str) -> bool:
         return False
     if raw.endswith("?"):
         return False
-    return bool(CODING_INTENT_RE.search(raw))
+    if AGENT_MGMT_RE.search(raw):
+        return False
+    if extract_repo(raw) or FIX_INTENT_RE.search(raw):
+        return True
+    return bool(BUILD_INTENT_RE.search(raw) and CODE_NOUN_RE.search(raw))
 
 
 def extract_repo(text: str) -> str:
@@ -115,30 +132,55 @@ def _tail(text: str, limit: int = 1500) -> str:
 
 
 def _checks(ws: CodingWorkspace) -> tuple:
-    tree = ws.tree(500)
-    has_pytest = any(f.startswith("tests/") and f.endswith(".py") for f in tree) or "pytest.ini" in tree
-    py_files = [f for f in tree if f.endswith(".py")]
+    tree = ws.tree(600)
+    tree_set = set(tree)
     python = f'"{sys.executable}"'
     outputs = []
-    ok_all = True
+    results = []
+
+    def add(name: str, res: dict):
+        results.append(res["ok"])
+        outputs.append(f"{name}:\n" + _tail(res["output"], 1500))
+
+    has_pytest = any(f.startswith("tests/") and f.endswith(".py") for f in tree) or "pytest.ini" in tree_set
+    py_files = [f for f in tree if f.endswith(".py")]
     if has_pytest:
-        res = ws.run(f"{python} -m pytest -q", timeout=240)
-        ok_all = res["ok"]
-        outputs.append("pytest:\n" + _tail(res["output"]))
+        add("pytest", ws.run(f"{python} -m pytest -q", timeout=300))
     elif py_files:
-        res = ws.run(f"{python} -m compileall -q .", timeout=120)
-        ok_all = res["ok"]
-        outputs.append("compileall:\n" + _tail(res["output"]))
-    else:
-        outputs.append("Проверок нет (нет Python-файлов).")
+        add("compileall", ws.run(f"{python} -m compileall -q .", timeout=120))
 
-    has_ruff_config = any(name in tree for name in ("ruff.toml", ".ruff.toml", "pyproject.toml", "setup.cfg"))
-    if ok_all and has_ruff_config and importlib.util.find_spec("ruff") is not None:
-        res = ws.run(f"{python} -m ruff check . --output-format concise", timeout=120)
-        ok_all = res["ok"]
-        outputs.append("ruff:\n" + _tail(res["output"], 1500))
+    if "package.json" in tree_set:
+        if "node_modules" not in tree_set and shutil.which("npm"):
+            lock = "package-lock.json" if "package-lock.json" in tree_set else ""
+            install = "npm ci --no-audit --no-fund" if lock else "npm install --no-audit --no-fund"
+            add("npm install", ws.run(install, timeout=420))
+        if shutil.which("npm"):
+            add("npm test", ws.run("npm run test --if-present", timeout=300))
+            add("npm lint", ws.run("npm run lint --if-present", timeout=180))
+        else:
+            outputs.append("npm: не установлен, пропуск.")
 
-    return ok_all, "\n".join(outputs)
+    if "go.mod" in tree_set:
+        if shutil.which("go"):
+            add("go test", ws.run("go test ./...", timeout=300))
+        else:
+            outputs.append("go: не установлен, пропуск.")
+
+    if "Cargo.toml" in tree_set:
+        if shutil.which("cargo"):
+            add("cargo test", ws.run("cargo test --quiet", timeout=420))
+        else:
+            outputs.append("cargo: не установлен, пропуск.")
+
+    has_ruff_config = any(name in tree_set for name in ("ruff.toml", ".ruff.toml", "pyproject.toml", "setup.cfg"))
+    if has_ruff_config and importlib.util.find_spec("ruff") is not None:
+        add("ruff", ws.run(f"{python} -m ruff check . --output-format concise", timeout=120))
+
+    if not results:
+        outputs.append("Автоматических проверок не найдено (нет pytest/tests, package.json, go.mod, Cargo.toml).")
+        return True, "\n".join(outputs)
+
+    return all(results), "\n".join(outputs)
 
 
 def _create_remote_repo(name: str) -> str:
@@ -161,6 +203,28 @@ def _publish_new_repo(ws: CodingWorkspace, prompt: str) -> str:
     return full_name
 
 
+def _feature_branch(prompt: str) -> str:
+    words = re.findall(r"[a-zA-Z0-9]+", (prompt or "").lower())[:4]
+    slug = "-".join(words)[:40].strip("-") or "task"
+    return f"matin/{slug}-{uuid.uuid4().hex[:4]}"
+
+
+def _open_pull_request(repo: str, head: str, base: str, title: str, body: str) -> dict:
+    from services.github_service import get_github_client
+
+    gh_repo = get_github_client().get_repo(repo)
+    pr = gh_repo.create_pull(title=title[:200], body=body[:6000], head=head, base=base)
+    result = {"url": pr.html_url, "merged": False, "merge_error": ""}
+    if os.getenv("MATIN_AUTO_MERGE", "1") == "0":
+        result["merge_error"] = "авто-мерж отключён (MATIN_AUTO_MERGE=0)"
+        return result
+    try:
+        result["merged"] = bool(pr.merge(merge_method="squash"))
+    except Exception as e:
+        result["merge_error"] = str(e)[:300]
+    return result
+
+
 def run_coding_task(
     task_prompt: str,
     repo: str = "",
@@ -172,11 +236,19 @@ def run_coding_task(
     token: str | None = None,
     allow_push: bool = True,
     should_cancel=None,
+    base_branch: str = "",
+    create_pr: bool = True,
+    extra_context: str = "",
 ) -> str:
     token = os.getenv("GITHUB_TOKEN", "") if token is None else token
     max_steps = int(max_steps or os.getenv("MATIN_CODING_MAX_STEPS", str(DEFAULT_MAX_STEPS)))
     llm_timeout = float(os.getenv("MATIN_CODING_LLM_TIMEOUT", str(DEFAULT_LLM_TIMEOUT)))
     cmd_timeout = int(os.getenv("MATIN_CODING_CMD_TIMEOUT", str(DEFAULT_CMD_TIMEOUT)))
+
+    base_branch = (base_branch or branch or "main").strip() or "main"
+    if not repo:
+        create_pr = False
+    work_branch = _feature_branch(task_prompt) if (repo and create_pr) else base_branch
 
     def report(msg: str):
         if notify:
@@ -191,29 +263,36 @@ def run_coding_task(
 
     name = "task-" + hashlib.sha1((task_prompt or "task").encode("utf-8")).hexdigest()[:8]
     name += "-" + uuid.uuid4().hex[:6]
-    ws = workspace or CodingWorkspace(name=name, repo=repo, branch=branch, token=token)
+    ws = workspace or CodingWorkspace(name=name, repo=repo, branch=base_branch, token=token)
 
     try:
         report(f"Готовлю рабочую директорию {ws.path}")
         if repo:
-            report(f"Клонирую {repo} ({branch})...")
+            report(f"Клонирую {repo} ({base_branch})...")
             if not ws.clone():
                 return (
                     f"❌ **MATIN CODER: не удалось клонировать `{repo}`**\n\n"
                     f"```\n{_tail(ws.last_clone_error, 1200)}\n```\n"
                     "Проверь GITHUB_TOKEN и доступ к репозиторию."
                 )
+            if work_branch != base_branch:
+                report(f"Создаю рабочую ветку {work_branch}...")
+                branch_res = ws.create_branch(work_branch)
+                if not branch_res["ok"]:
+                    logger.warning(f"[CODING] branch create failed: {branch_res['output'][:300]}")
         else:
             report("Создаю новый git-репозиторий...")
             ws.create_local_repo()
 
         tree = ws.tree(300)
         tree_text = "\n".join(tree) if tree else "(пусто)"
+        context_block = f"\nКОНТЕКСТ ИЗ GITHUB:\n{extra_context}\n" if extra_context else ""
         messages = [
             {"role": "system", "content": AGENT_SYSTEM_PROMPT},
             {"role": "user", "content": (
                 f"ЗАДАЧА: {task_prompt}\n"
                 f"РЕПОЗИТОРИЙ: {ws.repo or '(новый проект)'} | ветка: {ws.branch}\n"
+                f"{context_block}"
                 f"ФАЙЛЫ В РАБОЧЕЙ ДИРЕКТОРИИ:\n{tree_text}\n\n"
                 "Начни работу. Отвечай только JSON-действием."
             )},
@@ -357,6 +436,8 @@ def run_coding_task(
         changed = ws.changed_files() if ws.has_git() else []
         commit_sha = ""
         push_result = ""
+        pr_url = ""
+        pr_note = ""
 
         if cancelled:
             return (
@@ -391,7 +472,28 @@ def run_coding_task(
                             _publish_new_repo(ws, task_prompt)
                         report("Пушу в GitHub...")
                         res = ws.push()
-                        push_result = "✅ запушено" if res["ok"] else f"❌ ошибка пуша:\n{_tail(res['output'], 800)}"
+                        if res["ok"]:
+                            push_result = "✅ запушено"
+                            if repo and create_pr:
+                                report("Открываю Pull Request...")
+                                pr_body = (
+                                    f"{final_summary or task_prompt}\n\n"
+                                    f"Изменённые файлы:\n" + "\n".join(f"- {f}" for f in changed[:30])
+                                )
+                                try:
+                                    pr = _open_pull_request(
+                                        ws.repo, ws.branch, base_branch,
+                                        f"MATIN: {task_prompt[:60]}", pr_body,
+                                    )
+                                    pr_url = pr["url"]
+                                    if pr["merged"]:
+                                        push_result = f"✅ смержено в `{base_branch}`"
+                                    else:
+                                        pr_note = f"PR открыт, авто-мерж не выполнен: {pr['merge_error'] or 'нужны проверки'}."
+                                except Exception as e:
+                                    pr_note = f"PR не создан: {str(e)[:200]}"
+                        else:
+                            push_result = f"❌ ошибка пуша:\n{_tail(res['output'], 800)}"
                     except Exception as e:
                         push_result = f"❌ ошибка публикации: {e}"
             elif check_failed:
@@ -408,6 +510,7 @@ def run_coding_task(
 
         changed_text = "\n".join(f"• `{f}`" for f in changed[:20]) if changed else "• (изменений нет)"
         summary_line = f"\n\n**Итог агента:** {final_summary[:600]}" if final_summary else ""
+        pr_line = f"\n• **Pull Request:** {pr_note}" if pr_note else ""
 
         report_block = (
             f"{status_icon} **MATIN CODER — отчёт**\n\n"
@@ -418,13 +521,16 @@ def run_coding_task(
             f"• **Проверка:** {'не пройдена' if check_failed else 'пройдена'}\n"
             f"• **Коммит:** `{commit_sha or '—'}`\n"
             f"• **Пуш:** {push_result or '—'}"
+            f"{pr_line}"
             f"{summary_line}"
         )
 
         if check_failed:
             report_block += "\n\n**Последняя проверка:**\n```\n" + _tail(last_check, 1800) + "\n```"
+        if pr_url:
+            report_block += f"\n\n🔗 PR: {pr_url}"
         if ws.repo and push_result.startswith("✅"):
-            report_block += f"\n\n🔗 https://github.com/{ws.repo}/tree/{ws.branch}"
+            report_block += f"\n🔗 Ветка: https://github.com/{ws.repo}/tree/{ws.branch}"
 
         return report_block
 

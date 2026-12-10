@@ -31,6 +31,9 @@ class TestCodingIntent(unittest.TestCase):
             "Напиши python-скрипт для парсинга RSS",
             "Создай телеграм-бота на python и запушь",
             "Исправь баг в модуле и закоммить",
+            "Почини matin-forge-cloud",
+            "Почини баг в checkout",
+            "Перепиши README",
         ]:
             self.assertTrue(coding_agent.is_coding_intent(text), text)
 
@@ -40,8 +43,8 @@ class TestCodingIntent(unittest.TestCase):
             "что с агентами?",
             "как написать код на python?",
             "/code напиши скрипт",
-            "почини matin-forge-cloud",
             "создай агента для мониторинга",
+            "покажи список агентов",
         ]:
             self.assertFalse(coding_agent.is_coding_intent(text), text)
 
