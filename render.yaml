@@ -10,3 +10,11 @@ services:
         value: 10000
       - key: PYTHONUNBUFFERED
         value: "true"
+      - key: TEAM_KEY
+        sync: false
+      - key: GROUP_CHAT_ID
+        sync: false
+      - key: TEAM_FORGE_URL
+        value: https://matin-forge-cloud.onrender.com
+      - key: TEAM_AGENT_URL
+        sync: false

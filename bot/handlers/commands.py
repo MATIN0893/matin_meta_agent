@@ -128,6 +128,12 @@ async def stop_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("⛔ Доступ ограничен.")
         return
 
+    from core.team import cancel_team_run
+
+    if cancel_team_run(update.effective_chat.id):
+        await ui.reply(update, "🛑 Командная работа останавливается. Итог не будет собран.")
+        return
+
     active = task_engine.get_active_task()
     if active:
         cancelled = task_engine.cancel_current_task(reason="Остановлено по команде /stop")
@@ -232,6 +238,9 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "  `Покажи моих агентов`\n"
         "  `Проверь агента matin-monitor`\n"
         "  `Удали агента matin-monitor` (запросит подтверждение)\n\n"
+        "• **Командная работа ботов (в группе):**\n"
+        "  `/team сделай сайт для моего сервиса` — Meta, Forge и др. обсуждают, делают и проверяют\n"
+        "  `/stop` — остановить командную работу\n\n"
         "• **Кодинг-агент (терминал + git + тесты):**\n"
         "  `/code напиши python-скрипт для парсинга RSS` — новый проект на GitHub\n"
         "  `/code MATIN0893/matin-agent добавь endpoint /metrics` — правки в репозитории\n"
