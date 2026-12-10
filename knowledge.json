@@ -1,0 +1,67 @@
+{
+ "version": 1,
+ "knowledge": [
+  {
+   "created_at": "2026-12-10T17:47:38+00:00",
+   "category": "aiogram",
+   "title": "aiogram – asynchronous Python framework for the Telegram Bot API",
+   "summary": "aiogram is a modern, fully asynchronous Python framework built on asyncio and aiohttp for creating Telegram bots. It provides typed models, routers, magic filters, a finite‑state machine and middlewares to keep bot code small and testable. The quick‑start example shows how to build an echo bot in about 30 lines.",
+   "explanation": "aiogram lets you write Telegram bots using Python’s async features, so the bot can handle many messages at once without blocking. It organizes code with routers (like folders), filters (rules that decide which messages go where), and a state machine for multi‑step conversations, while giving you auto‑completion thanks to typed data models.",
+   "source_url": "https://aiogram.dev/",
+   "source_title": "aiogram documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить более подробно роутеры, фильтры (magic filters), конечный автомат состояний и middlewares; посмотреть примеры на GitHub; ознакомиться с настройкой веб‑хуков и интеграцией с хранилищами (Redis, memory).",
+   "practical_idea": "Follow the quick‑start code to create a simple echo bot: set BOT_TOKEN, run the script, and the bot will greet users on /start and repeat any other messages it receives."
+  },
+  {
+   "created_at": "2026-12-10T17:47:37+00:00",
+   "category": "FastAPI",
+   "title": "FastAPI 0.166.0 release (2026-12-09)",
+   "summary": "The most recent FastAPI version 0.166.0 was released on 2026-12-09 and is listed under “Features”.",
+   "explanation": "Это обновление FastAPI, выпущенное 9 декабря 2026 года, содержит новые возможности, о которых пока нет подробностей в тексте.",
+   "source_url": "https://fastapi.tiangolo.com/release-notes/",
+   "source_title": "FastAPI release notes",
+   "version": "0.166.0",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Посмотреть подробный список изменений и новых функций в полном changelog версии 0.166.0.",
+   "practical_idea": "Установите FastAPI 0.166.0 (pip install fastapi==0.166.0) и изучите новые функции, запустив пример приложения."
+  },
+  {
+   "created_at": "2026-12-10T17:47:35+00:00",
+   "category": "Python",
+   "title": "What’s New In Python 3.13",
+   "summary": "Python 3.13 introduces a revamped interactive interpreter with colorized output, experimental free‑threaded execution (PEP 703), and a basic JIT compiler (PEP 744). Error messages are clearer, locals() now has defined mutation semantics, and several standard‑library modules and APIs have been removed or deprecated.",
+   "explanation": "In simple words, Python 3.13 makes the REPL prettier and more helpful, lets you try running code without the global lock, and adds a tiny just‑in‑time compiler that can speed up code (though it’s off by default). It also tightens up the language by defining how locals() works when you change its dictionary and cleans out old, unused library parts.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
+   "source_title": "Python 3.13: What's New",
+   "version": "3.13",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить детали PEP 667, PEP 703 и PEP 744, а также руководство «Porting to Python 3.13» для миграции существующего кода.",
+   "practical_idea": "Open a Python 3.13 REPL, observe the colored tracebacks and prompts, then run the interpreter with the environment variable PYTHON_COLORS=0 to see the difference. Next, try launching Python with the flag -X free_threaded to experiment with the free‑threaded mode (knowing it’s experimental)."
+  }
+ ],
+ "practice": [
+  {
+   "task": "Follow the quick‑start code to create a simple echo bot: set BOT_TOKEN, run the script, and the bot will greet users on /start and repeat any other messages it receives.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:47:38+00:00"
+  },
+  {
+   "task": "Установите FastAPI 0.166.0 (pip install fastapi==0.166.0) и изучите новые функции, запустив пример приложения.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:47:37+00:00"
+  },
+  {
+   "task": "Open a Python 3.13 REPL, observe the colored tracebacks and prompts, then run the interpreter with the environment variable PYTHON_COLORS=0 to see the difference. Next, try launching Python with the flag -X free_threaded to experiment with the free‑threaded mode (knowing it’s experimental).",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:47:35+00:00"
+  }
+ ]
+}
