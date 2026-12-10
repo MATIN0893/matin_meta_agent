@@ -6,6 +6,7 @@ import logging
 from config.settings import is_user_allowed
 from core.orchestrator import run_task, log_task_incident
 from core.chat_agent import maybe_handle
+from core.coding_agent import is_coding_intent, extract_repo
 from core.security import security_guard
 from core.task_engine import task_engine, TaskState
 from engine.agent_factory import agent_factory
@@ -297,6 +298,12 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_reply = await maybe_handle(text)
     if chat_reply:
         await safe_deliver_result(update, None, chat_reply)
+        return
+
+    # 7.6. Кодинг-агент: реальный терминал, файлы, git, тесты, push
+    if is_coding_intent(text):
+        from bot.handlers.coding import run_coding_flow
+        await run_coding_flow(update, context, text, repo=extract_repo(text))
         return
 
     # 8. ПРОВЕРКА TASK LOCK: если задача уже выполняется, блокируем запуск второй
