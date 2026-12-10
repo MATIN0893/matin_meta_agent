@@ -1,9 +1,11 @@
 import hashlib
+import importlib.util
 import json
 import logging
 import os
 import re
 import sys
+import time
 import uuid
 
 from core.llm_client import call_llm
@@ -36,11 +38,14 @@ AGENT_SYSTEM_PROMPT = """Ты — MATIN SENIOR CODER, профессиональ
 4. Когда всё готово и проверки проходят — заверши работу.
 
 ФОРМАТ ОТВЕТА: строго один JSON-объект без markdown и без текста вокруг:
-{"thought": "краткое рассуждение", "action": "run|write|read|list|finish", "cmd": "shell-команда", "path": "путь относительно репозитория", "content": "содержимое файла", "summary": "итог для пользователя"}
+{"thought": "краткое рассуждение", "action": "run|write|edit|read|grep|diff|list|finish", "cmd": "shell-команда", "path": "путь относительно репозитория", "find": "точный фрагмент", "replace": "новая версия", "pattern": "regex для поиска", "content": "содержимое файла", "summary": "итог для пользователя"}
 Правила:
-- Одно действие за шаг. Для run заполняй cmd. Для write — path и content (полный файл). Для read/list — path. Для finish — summary.
+- Одно действие за шаг.
+- run — shell-команда в cmd; write — path + content (полный файл); edit — path + find + replace (замена ровно одного вхождения, правь точечно, не перезаписывай большие файлы); read/list — path; grep — pattern (+ path); diff — без параметров, показывает незакоммиченные изменения; finish — summary.
+- Перед edit сначала read файл, чтобы find совпадал символ в символ.
 - Пути только относительные, внутри репозитория. Никаких секретов в коде.
 - Не используй sudo, не выходи за пределы рабочей директории, не делай force-push.
+- Не повторяй одно и то же действие: меняй подход, если оно не помогло.
 - Если проверка не прошла — исправляй и проверяй снова."""
 
 
@@ -114,13 +119,26 @@ def _checks(ws: CodingWorkspace) -> tuple:
     has_pytest = any(f.startswith("tests/") and f.endswith(".py") for f in tree) or "pytest.ini" in tree
     py_files = [f for f in tree if f.endswith(".py")]
     python = f'"{sys.executable}"'
+    outputs = []
+    ok_all = True
     if has_pytest:
         res = ws.run(f"{python} -m pytest -q", timeout=240)
-        return res["ok"], "pytest:\n" + _tail(res["output"])
-    if py_files:
+        ok_all = res["ok"]
+        outputs.append("pytest:\n" + _tail(res["output"]))
+    elif py_files:
         res = ws.run(f"{python} -m compileall -q .", timeout=120)
-        return res["ok"], "compileall:\n" + _tail(res["output"])
-    return True, "Проверок нет (нет Python-файлов)."
+        ok_all = res["ok"]
+        outputs.append("compileall:\n" + _tail(res["output"]))
+    else:
+        outputs.append("Проверок нет (нет Python-файлов).")
+
+    has_ruff_config = any(name in tree for name in ("ruff.toml", ".ruff.toml", "pyproject.toml", "setup.cfg"))
+    if ok_all and has_ruff_config and importlib.util.find_spec("ruff") is not None:
+        res = ws.run(f"{python} -m ruff check . --output-format concise", timeout=120)
+        ok_all = res["ok"]
+        outputs.append("ruff:\n" + _tail(res["output"], 1500))
+
+    return ok_all, "\n".join(outputs)
 
 
 def _create_remote_repo(name: str) -> str:
@@ -208,6 +226,7 @@ def run_coding_task(
         verified_ok = False
         final_summary = ""
         cancelled = False
+        repeats: dict = {}
 
         for step in range(1, max_steps + 1):
             if should_cancel and should_cancel():
@@ -233,7 +252,24 @@ def run_coding_task(
                 finished = False
                 continue
 
-            raw = llm_call(messages)
+            raw = None
+            for attempt in range(1, 4):
+                if should_cancel and should_cancel():
+                    cancelled = True
+                    break
+                try:
+                    raw = llm_call(messages)
+                    break
+                except Exception as e:
+                    report(f"Шаг {step}: сбой LLM ({attempt}/3): {str(e)[:200]}")
+                    if attempt == 3:
+                        last_check = f"LLM недоступен: {e}"
+                        check_failed = True
+                        break
+                    time.sleep(2 * attempt)
+            if cancelled or raw is None:
+                break
+
             action = parse_action(raw)
             kind = str(action.get("action", "")).lower()
 
@@ -248,6 +284,19 @@ def run_coding_task(
                 continue
 
             messages.append({"role": "assistant", "content": json.dumps(action, ensure_ascii=False)[:4000]})
+
+            signature = json.dumps(
+                {k: action.get(k) for k in ("action", "cmd", "path", "find", "pattern")},
+                ensure_ascii=False,
+                sort_keys=True,
+            )[:400]
+            repeats[signature] = repeats.get(signature, 0) + 1
+            if repeats[signature] >= 3:
+                messages.append({"role": "user", "content": (
+                    "СТОП: ты повторяешь одно и то же действие третий раз. "
+                    "Смени подход (прочитай файл, проверь вывод) или сделай finish."
+                )})
+                continue
 
             if kind == "run":
                 cmd = str(action.get("cmd", ""))
@@ -269,6 +318,29 @@ def run_coding_task(
                     content = security_guard.sanitize_secrets(content)
                 report(f"Шаг {step}: пишу {path}")
                 observation = ws.write(path, content)
+            elif kind == "edit":
+                path = str(action.get("path", ""))
+                find = str(action.get("find", ""))
+                replace = str(action.get("replace", ""))
+                try:
+                    from core.security import security_guard
+                    has_secret, labels = security_guard.contains_secrets(replace)
+                    if has_secret:
+                        report(f"⚠️ Security Guard: маскирую секреты в {path} ({','.join(labels)})")
+                        replace = security_guard.sanitize_secrets(replace)
+                except Exception:
+                    pass
+                report(f"Шаг {step}: правлю {path}")
+                observation = ws.edit(path, find, replace)
+            elif kind == "grep":
+                pattern = str(action.get("pattern", ""))
+                path = str(action.get("path", ".") or ".")
+                report(f"Шаг {step}: ищу {pattern[:80]}")
+                items = ws.grep(pattern, path)
+                observation = "\n".join(items) if items else f"(нет совпадений: {pattern})"
+            elif kind == "diff":
+                report(f"Шаг {step}: смотрю незакоммиченные изменения")
+                observation = ws.diff()
             elif kind == "read":
                 report(f"Шаг {step}: читаю {action.get('path', '')}")
                 observation = ws.read(str(action.get("path", "")))
@@ -278,7 +350,7 @@ def run_coding_task(
                 items = ws.list_dir(path)
                 observation = "\n".join(items) if items else f"(пусто) {path}"
             else:
-                observation = f"[ERROR] Неизвестное действие: {kind}. Доступно: run, write, read, list, finish."
+                observation = f"[ERROR] Неизвестное действие: {kind}. Доступно: run, write, edit, read, grep, diff, list, finish."
 
             messages.append({"role": "user", "content": "НАБЛЮДЕНИЕ:\n" + _tail(observation, 3000)})
 
@@ -352,7 +424,7 @@ def run_coding_task(
         if check_failed:
             report_block += "\n\n**Последняя проверка:**\n```\n" + _tail(last_check, 1800) + "\n```"
         if ws.repo and push_result.startswith("✅"):
-            report_block += f"\n\n🔗 https://github.com/{ws.repo}"
+            report_block += f"\n\n🔗 https://github.com/{ws.repo}/tree/{ws.branch}"
 
         return report_block
 

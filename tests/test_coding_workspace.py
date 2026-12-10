@@ -90,6 +90,34 @@ class TestCodingWorkspace(unittest.TestCase):
         self.assertFalse(self.ws.has_changes())
         self.assertTrue(self.ws.last_commit())
 
+    def test_edit_replaces_single_occurrence(self):
+        self.ws.write("app.py", "def add(a, b):\n    return a - b\n")
+        result = self.ws.edit("app.py", "return a - b", "return a + b")
+        self.assertIn("Заменено 1", result)
+        self.assertIn("return a + b", self.ws.read("app.py"))
+
+    def test_edit_requires_unique_match(self):
+        self.ws.write("app.py", "x = 1\nx = 1\n")
+        result = self.ws.edit("app.py", "x = 1", "x = 2")
+        self.assertTrue(result.startswith("[ERROR]"), result)
+        self.assertIn("2 вхождений", result)
+        missing = self.ws.edit("app.py", "not-there", "y")
+        self.assertIn("не найдена", missing)
+
+    def test_grep_finds_matches(self):
+        self.ws.write("pkg/a.py", "def handler():\n    return 1\n")
+        self.ws.write("pkg/b.py", "value = 2\n")
+        matches = self.ws.grep("handler")
+        self.assertTrue(any("pkg/a.py:1" in m for m in matches), matches)
+        self.assertFalse(any("pkg/b.py" in m for m in matches), matches)
+
+    def test_diff_shows_changes(self):
+        self.ws.create_local_repo()
+        self.assertEqual(self.ws.diff(), "(нет изменений)")
+        self.ws.write("main.py", "print('hi')\n")
+        diff = self.ws.diff()
+        self.assertIn("main.py", diff)
+
 
 if __name__ == "__main__":
     unittest.main()

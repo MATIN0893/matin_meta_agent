@@ -194,6 +194,80 @@ class CodingWorkspace:
             return f"[ERROR] {e}"
         return f"Записано {len(content)} символов в {rel}"
 
+    def edit(self, rel: str, find: str, replace: str) -> str:
+        try:
+            full = self.resolve(rel)
+        except ValueError as e:
+            return f"[ERROR] {e}"
+        if not os.path.isfile(full):
+            return f"[ERROR] Файл не найден: {rel}"
+        if not find:
+            return "[ERROR] Пустая строка поиска для edit."
+        try:
+            with open(full, "r", encoding="utf-8", errors="replace") as f:
+                data = f.read()
+        except Exception as e:
+            return f"[ERROR] {e}"
+        count = data.count(find)
+        if count == 0:
+            return f"[ERROR] Строка не найдена в {rel}. Прочитай файл (read) и повтори edit."
+        if count > 1:
+            return (
+                f"[ERROR] В {rel} найдено {count} вхождений. "
+                "Добавь больше контекста в find, чтобы замена была однозначной."
+            )
+        try:
+            with open(full, "w", encoding="utf-8", newline="\n") as f:
+                f.write(data.replace(find, replace, 1))
+        except Exception as e:
+            return f"[ERROR] {e}"
+        return f"Заменено 1 вхождение в {rel}"
+
+    def grep(self, pattern: str, rel: str = ".", limit: int = 40) -> list:
+        if not pattern:
+            return []
+        try:
+            base = self.resolve(rel)
+        except ValueError:
+            return []
+        try:
+            rx = re.compile(pattern)
+        except re.error:
+            rx = re.compile(re.escape(pattern))
+        skip = {".git", "__pycache__", "node_modules", ".venv", "venv", ".pytest_cache", ".ruff_cache"}
+        matches = []
+        for root, dirs, files in os.walk(base):
+            dirs[:] = [d for d in dirs if d not in skip]
+            for name in sorted(files):
+                full = os.path.join(root, name)
+                try:
+                    if os.path.getsize(full) > 300_000:
+                        continue
+                    with open(full, "r", encoding="utf-8", errors="replace") as f:
+                        for number, line in enumerate(f, 1):
+                            if rx.search(line):
+                                rel_path = os.path.relpath(full, self.path).replace("\\", "/")
+                                matches.append(f"{rel_path}:{number}: {line.strip()[:180]}")
+                                if len(matches) >= limit:
+                                    matches.append(f"... [обрезано на {limit}]")
+                                    return matches
+                except (OSError, UnicodeError):
+                    continue
+        return matches
+
+    def diff(self, max_chars: int = 3000) -> str:
+        parts = []
+        status = self.git_status().strip()
+        if status:
+            parts.append(status)
+        res = self.git(["diff", "--stat"])
+        if res["ok"] and res["output"].strip():
+            parts.append(res["output"].strip())
+        res = self.git(["diff"])
+        if res["ok"] and res["output"].strip():
+            parts.append(res["output"].strip())
+        return truncate_output("\n".join(parts), max_chars) if parts else "(нет изменений)"
+
     def list_dir(self, rel: str = ".", limit: int = 200) -> list:
         try:
             full = self.resolve(rel)

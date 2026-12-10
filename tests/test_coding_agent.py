@@ -117,6 +117,49 @@ class TestRunCodingTask(unittest.TestCase):
         self.assertIn("MATIN CODER", result)
         self.assertIn("изменений нет", result)
 
+    def test_edit_and_grep_actions(self):
+        llm = scripted_llm(
+            {"action": "write", "path": "calc.py", "content": "def mul(a, b):\n    return a + b\n"},
+            {"action": "grep", "pattern": "def mul"},
+            {"action": "edit", "path": "calc.py", "find": "a + b", "replace": "a * b"},
+            {"action": "finish", "summary": "готово"},
+        )
+        result = coding_agent.run_coding_task(
+            "исправь функцию умножения", llm_call=llm, workspace=self._workspace(),
+            allow_push=False, max_steps=8,
+        )
+        self.assertIn("пройдена", result)
+        self.assertIn("a * b", self._workspace().read("calc.py"))
+
+    def test_llm_failure_is_retried(self):
+        from unittest import mock
+
+        state = {"calls": 0}
+
+        def flaky(messages):
+            state["calls"] += 1
+            if state["calls"] == 1:
+                raise RuntimeError("429 rate limited")
+            return json.dumps({"action": "finish", "summary": "ок"})
+
+        with mock.patch.object(coding_agent.time, "sleep", return_value=None):
+            result = coding_agent.run_coding_task(
+                "напиши скрипт", llm_call=flaky, workspace=self._workspace(),
+                allow_push=False, max_steps=4,
+            )
+        self.assertIn("MATIN CODER", result)
+        self.assertNotIn("сбой", result)
+        self.assertEqual(state["calls"], 2)
+
+    def test_repeated_action_guard(self):
+        same = {"action": "write", "path": "loop.py", "content": "print(1)\n"}
+        llm = scripted_llm(same, same, same, same, {"action": "finish", "summary": "ok"})
+        result = coding_agent.run_coding_task(
+            "напиши скрипт", llm_call=llm, workspace=self._workspace(),
+            allow_push=False, max_steps=8,
+        )
+        self.assertIn("MATIN CODER", result)
+
 
 if __name__ == "__main__":
     unittest.main()
