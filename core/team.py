@@ -86,6 +86,7 @@ class TeamRun:
 
 
 _active: dict[int, TeamRun] = {}
+_active_tasks: dict[int, asyncio.Task] = {}
 
 
 def active_run(chat_id: int) -> Optional[TeamRun]:
@@ -97,6 +98,16 @@ def cancel_team_run(chat_id: int) -> bool:
     if not run:
         return False
     run.cancelled = True
+    task = _active_tasks.get(chat_id)
+    try:
+        current = asyncio.current_task()
+    except RuntimeError:
+        current = None
+    # If called from the run itself (e.g. an internal stop checkpoint), the
+    # cancellation flag is enough. /stop runs in another update task and
+    # cancels the in-flight HTTP/LLM await immediately.
+    if task is not None and task is not current and not task.done():
+        task.cancel()
     return True
 
 
@@ -359,6 +370,9 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
 
     run = TeamRun(chat_id=chat_id, task=task.strip(), user_id=user_id)
     _active[chat_id] = run
+    current_task = asyncio.current_task()
+    if current_task is not None:
+        _active_tasks[chat_id] = current_task
     mates = configured_mates()
     try:
         async with httpx.AsyncClient() as client:
@@ -430,6 +444,12 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
                     verdict = "ревью после правок: ок" if review_ok(review) else "после правок остались замечания"
 
             await _deliver(bot, run, plan, files, plain_results, verdict)
+    except asyncio.CancelledError:
+        run.cancelled = True
+        try:
+            await say(bot, chat_id, "🛑 Остановлено по команде.")
+        except Exception:
+            logger.exception("Не удалось отправить уведомление об остановке.")
     except Cancelled:
         await say(bot, chat_id, "🛑 Остановлено по команде.")
     except TeamError as e:
@@ -439,6 +459,8 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
         await say(bot, chat_id, f"🛑 Внутренняя ошибка: {e.__class__.__name__}: {str(e)[:200]}")
     finally:
         _active.pop(chat_id, None)
+        if _active_tasks.get(chat_id) is current_task:
+            _active_tasks.pop(chat_id, None)
 
 
 async def _deliver(bot, run: TeamRun, plan: str, files: dict, plain: list, verdict: str) -> None:

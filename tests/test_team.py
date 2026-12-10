@@ -53,8 +53,10 @@ def _env(monkeypatch):
     monkeypatch.setenv("TEAM_KEY", "k")
     monkeypatch.delenv("TEAM_AGENT_URL", raising=False)
     team._active.clear()
+    team._active_tasks.clear()
     yield
     team._active.clear()
+    team._active_tasks.clear()
 
 
 # ---------- разбор ----------
@@ -283,3 +285,26 @@ def test_cancelled_run_raises():
     r.cancelled = True
     with pytest.raises(Cancelled):
         r.check()
+
+
+def test_stop_cancels_inflight_team_task_immediately(monkeypatch):
+    import asyncio
+
+    async def blocked_plan(run_, workers, extra=""):
+        started.set()
+        await asyncio.Event().wait()
+
+    started = asyncio.Event()
+    monkeypatch.setattr(team, "_make_plan", blocked_plan)
+    bot = FakeBot()
+
+    async def scenario():
+        worker = asyncio.create_task(team.run_team_task(bot, 909, "long task", 5))
+        await asyncio.wait_for(started.wait(), timeout=1)
+        assert team.cancel_team_run(909) is True
+        await asyncio.wait_for(worker, timeout=1)
+        assert 909 not in team._active
+        assert 909 not in team._active_tasks
+        assert any("Остановлено" in message for message in bot.messages)
+
+    run(scenario())
