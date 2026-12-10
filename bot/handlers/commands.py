@@ -3,6 +3,7 @@ import os
 import json
 import time
 from config.settings import is_user_allowed
+from bot import ui
 from services.github_service import (
     get_user_repositories,
     format_repositories_list,
@@ -49,7 +50,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "• /repos — Список репозиториев на GitHub\n"
         "• /help — Инструкция по управлению на естественном языке"
     )
-    await update.message.reply_text(welcome_text, parse_mode="Markdown")
+    await ui.reply(update, welcome_text)
 
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -118,7 +119,7 @@ async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"{services_block}\n\n"
         "🚀 _Автопатруль и Self-Heal активны в фоновом режиме_"
     )
-    await update.message.reply_text(status_msg, parse_mode="Markdown")
+    await ui.reply(update, status_msg)
 
 
 async def stop_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -140,9 +141,9 @@ async def stop_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "• **Task Lock:** Освобожден ✅\n\n"
             "Система разблокирована и готова к приему новых команд."
         )
-        await update.message.reply_text(resp, parse_mode="Markdown")
+        await ui.reply(update, resp)
     else:
-        await update.message.reply_text("ℹ️ В данный момент нет активных выполняющихся задач.", parse_mode="Markdown")
+        await ui.reply(update, "ℹ️ В данный момент нет активных выполняющихся задач.")
 
 
 async def repos(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -159,11 +160,11 @@ async def repos(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
 
         text = format_repositories_list(repos_data)
-        if len(text) > 4000:
-            for i in range(0, len(text), 4000):
-                await update.message.reply_text(text[i:i+4000], parse_mode="Markdown")
+        if len(text) > 3000:
+            for i in range(0, len(text), 3000):
+                await ui.reply(update, text[i:i+3000])
         else:
-            await update.message.reply_text(text, parse_mode="Markdown")
+            await ui.reply(update, text)
     except Exception as e:
         await update.message.reply_text(f"❌ Ошибка при получении репозиториев: {e}")
 
@@ -190,7 +191,7 @@ async def agents_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         lines.append(f"{status_icon} **{a.name}** (`{a.agent_id}`) v{a.version}\n   • Статус: `{a.status.value}`\n   • Доступ: `{perms}`\n   • Репо: `{a.github_repo}`\n")
 
     text = "\n".join(lines)
-    await update.message.reply_text(text, parse_mode="Markdown")
+    await ui.reply(update, text)
 
 
 async def chat_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -201,15 +202,12 @@ async def chat_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     text = " ".join(context.args).strip() if getattr(context, "args", None) else ""
     if not text:
-        await update.message.reply_text("💬 Напиши вопрос: `/chat что с агентами`", parse_mode="Markdown")
+        await ui.reply(update, "💬 Напиши вопрос: `/chat что с агентами`")
         return
 
     from core.chat_agent import chat_reply
     reply = await chat_reply(text)
-    try:
-        await update.message.reply_text(reply, parse_mode="Markdown")
-    except Exception:
-        await update.message.reply_text(reply)
+    await ui.reply(update, reply)
 
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -244,7 +242,7 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "  `Проверь matin-agent`\n"
         "  `Найди источник ошибки 429 в MATIN0893/matin-agent`\n"
     )
-    await update.message.reply_text(help_text, parse_mode="Markdown")
+    await ui.reply(update, help_text)
 
 
 cancel_cmd = stop_cmd

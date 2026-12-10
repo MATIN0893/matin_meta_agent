@@ -4,6 +4,7 @@ import os
 import re
 
 from config.settings import is_user_allowed
+from bot import ui
 from core.coding_agent import run_coding_task
 from core.task_engine import TaskState, task_engine
 from services.coding_workspace import CodingWorkspace
@@ -47,19 +48,19 @@ async def run_coding_flow(update, context, task_text: str, repo: str = "", branc
 
     task_text = (task_text or "").strip()
     if not task_text:
-        await update.message.reply_text(
+        await ui.reply(
+            update,
             "Использование:\n`/code <задача>` — новый проект на GitHub\n"
             "`/code owner/repo <задача>` — работа в существующем репозитории",
-            parse_mode="Markdown",
         )
         return
 
     if task_engine.is_locked():
         active = task_engine.get_active_task()
-        await update.message.reply_text(
+        await ui.reply(
+            update,
             f"⚠️ Уже выполняется задача `{active.task_id if active else '?'}`. "
             "Дождись завершения или отправь `СТОП`.",
-            parse_mode="Markdown",
         )
         return
 
@@ -74,9 +75,10 @@ async def run_coding_flow(update, context, task_text: str, repo: str = "", branc
         task_engine.set_last_target_repo(repo, branch)
 
     target = f"`{repo}` ({branch})" if repo else "новый проект"
-    msg = await update.message.reply_text(
+    msg = await ui.send(
+        update,
         f"🧠 **MATIN CODER**\nЦель: {target}\nЗадача: _{task_text[:400]}_\n\nЗапускаю агента...",
-        parse_mode="Markdown",
+        brand=False,
     )
 
     def notify(step: str):
@@ -141,10 +143,7 @@ async def sh_cmd(update, context):
 
     cmd = " ".join(context.args or []).strip()
     if not cmd:
-        await update.message.reply_text(
-            "Использование: `/sh <shell-команда>`\nПример: `/sh python -V`",
-            parse_mode="Markdown",
-        )
+        await ui.reply(update, "Использование: `/sh <shell-команда>`\nПример: `/sh python -V`")
         return
 
     ws = CodingWorkspace(
@@ -153,7 +152,7 @@ async def sh_cmd(update, context):
         token=os.getenv("GITHUB_TOKEN", ""),
     )
     ws.ensure()
-    note = await update.message.reply_text(f"🖥 $ `{cmd[:300]}`", parse_mode="Markdown")
+    note = await update.message.reply_text(f"🖥 Выполняю: {cmd[:300]}")
 
     res = await asyncio.to_thread(ws.run, cmd, 180)
     header = f"$ {cmd}\nexit={res['exit_code']} ({res['duration']}s)\n"

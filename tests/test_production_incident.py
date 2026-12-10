@@ -35,10 +35,10 @@ class TestProductionIncident(unittest.TestCase):
         long_report = "ИНЖЕНЕРНЫЙ ОТЧЕТ:\n" + ("Строка анализа детального стека вызовов 429...\n" * 250)
         self.assertGreater(len(long_report), 8000)
 
-        chunks = chunk_message_text(long_report, max_chunk_size=3900)
+        chunks = chunk_message_text(long_report, max_chunk_size=3000)
         self.assertGreater(len(chunks), 1)
         for c in chunks:
-            self.assertLessEqual(len(c), 3900)
+            self.assertLessEqual(len(c), 3000)
 
         mock_update = MagicMock()
         mock_update.message.reply_text = AsyncMock()

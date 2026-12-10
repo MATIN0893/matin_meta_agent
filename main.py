@@ -36,7 +36,10 @@ async def notify_startup(application):
     try:
         await application.bot.send_message(
             chat_id=int(admin_id),
-            text=f"✅ MATIN META запущен и отвечает.\nРевизия: {build_revision()}",
+            text=f"✅ <b>MATIN META</b> запущен и отвечает.\n"
+                 f"🎨 Оформление: HTML-блоки\n"
+                 f"🧩 Ревизия: <code>{build_revision()}</code>",
+            parse_mode="HTML",
         )
         logger.info("Стартовое сообщение отправлено администратору.")
     except Exception as e:

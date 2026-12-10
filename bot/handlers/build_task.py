@@ -4,6 +4,7 @@ import re
 import time
 import logging
 from config.settings import is_user_allowed
+from bot import ui
 from core.orchestrator import run_task, log_task_incident
 from core.chat_agent import maybe_handle
 from core.coding_agent import is_coding_intent, extract_repo
@@ -112,43 +113,26 @@ def chunk_message_text(text: str, max_chunk_size: int = 3900) -> list:
 
 async def safe_deliver_result(update: Update, progress_msg, result_text: str):
     """
-    Безопасная доставка финального ответа без editMessageText 400 Bad Request:
-    1. Автоматически разбивает ответ > 3900 символов на несколько сообщений.
-    2. Первый блок редактирует progress_msg, последующие отправляет как reply_text.
-    3. При ошибке парсинга разметки (Markdown/HTML entities) мгновенно откатывается на plain-text.
-    4. При любой ошибке editMessageText гарантированно отправляет reply_text.
+    Безопасная доставка финального ответа красивыми HTML-блоками:
+    1. Режет ответ на части по 3000 символов.
+    2. Рендерит Markdown -> Telegram HTML (блок, эмодзи-заголовок, код).
+    3. При отказе Telegram по разметке откатывается на plain-text.
+    4. Первую часть редактирует progress_msg, остальные отправляет сообщениями.
     """
-    chunks = chunk_message_text(result_text, max_chunk_size=3900)
+    from bot import ui
+
+    chunks = chunk_message_text(result_text, max_chunk_size=3000)
     first_chunk = chunks[0] if chunks else "✅ Задача выполнена."
 
     edited = False
     if progress_msg and hasattr(progress_msg, "edit_text"):
-        for mode in ["Markdown", None]:
-            try:
-                await progress_msg.edit_text(first_chunk, parse_mode=mode)
-                edited = True
-                break
-            except Exception as e:
-                err_str = str(e)
-                if "Message is not modified" in err_str:
-                    edited = True
-                    break
-                logger.warning(f"[DELIVERY] Ошибка edit_text (mode={mode}): {e}")
+        edited = await ui.edit(progress_msg, first_chunk, first=True)
 
     if not edited:
-        try:
-            await update.message.reply_text(first_chunk, parse_mode="Markdown")
-        except Exception:
-            await update.message.reply_text(first_chunk)
+        await ui.reply(update, first_chunk, first=True)
 
     for extra_chunk in chunks[1:]:
-        try:
-            await update.message.reply_text(extra_chunk, parse_mode="Markdown")
-        except Exception:
-            try:
-                await update.message.reply_text(extra_chunk)
-            except Exception as e:
-                logger.error(f"[DELIVERY] Не удалось отправить дополнительный фрагмент: {e}")
+        await ui.reply(update, extra_chunk, first=False)
 
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -190,9 +174,9 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 "• **Task Lock:** Освобожден ✅\n\n"
                 "Система разблокирована и готова к приему новых команд."
             )
-            await update.message.reply_text(resp, parse_mode="Markdown")
+            await ui.reply(update, resp)
         else:
-            await update.message.reply_text("ℹ️ В данный момент нет активных выполняющихся задач.", parse_mode="Markdown")
+            await update.message.reply_text("ℹ️ В данный момент нет активных выполняющихся задач.")
         return
 
     # 3. ПЕРЕХВАТ CONTROL-КОМАНДЫ: STATUS / STATUS CHECK
@@ -212,7 +196,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 f"• **Команда:** _{active.command}_\n\n"
                 "💡 _Чтобы остановить задачу, отправь `СТОП` или `/stop`._"
             )
-            await update.message.reply_text(resp, parse_mode="Markdown")
+            await ui.reply(update, resp)
         else:
             from bot.handlers.commands import status as status_cmd
             await status_cmd(update, context)
@@ -226,19 +210,18 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if is_agent_list_intent(text):
         agents = agent_registry.list_agents()
         if not agents:
-            await update.message.reply_text("📁 В реестре пока нет агентов. Напиши: `Создай агента ...`")
+            await ui.reply(update, "📁 В реестре пока нет агентов. Напиши: `Создай агента ...`")
             return
         lines = ["🏭 **Зарегистрированные AI-агенты:**\n"]
         for a in agents:
             status_icon = "🟢" if a.status.value in ("active", "ready") else "🟡"
             lines.append(f"{status_icon} **{a.name}** (`{a.agent_id}`) v{a.version}\n   • Статус: `{a.status.value}`\n")
-        await update.message.reply_text("\n".join(lines), parse_mode="Markdown")
+        await ui.reply(update, "\n".join(lines))
         return
 
     # 5. Интент создания нового агента (Agent Factory)
     if is_create_agent_intent(text):
         msg = await update.message.reply_text("🏭 **Agent Factory запущена**\nАнализирую требования к агенту...")
-
         def factory_cb(step_msg: str):
             try:
                 context.application.create_task(msg.edit_text(f"🏭 {step_msg}"))
@@ -259,7 +242,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     f"• **Статус:** `READY` (все тесты успешно пройдены)\n\n"
                     f"Агент добавлен в реестр и готов к работе."
                 )
-                await msg.edit_text(report, parse_mode="Markdown")
+                await ui.edit(msg, report)
             else:
                 await msg.edit_text(f"❌ Ошибка создания агента: {res.get('error')}")
         except Exception as e:
@@ -280,7 +263,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             target=aid_to_del,
             payload={"agent_id": aid_to_del, "name": display_name}
         )
-        await update.message.reply_text(warn_msg, parse_mode="Markdown")
+        await ui.reply(update, warn_msg)
         return
 
     # 7. Интент списка репозиториев
@@ -289,7 +272,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             repos_data = await asyncio.to_thread(get_user_repositories)
             result = format_repositories_list(repos_data)
-            await msg.edit_text(result, parse_mode="Markdown")
+            await ui.edit(msg, result)
         except Exception as e:
             await msg.edit_text(f"❌ Ошибка при получении репозиториев: {e}")
         return
@@ -312,13 +295,13 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         active_id = active.task_id if active else "unknown"
         active_cmd = active.command if active else "задача"
         stage = active.current_stage if active else "выполняется"
-        await update.message.reply_text(
+        await ui.reply(
+            update,
             f"⚠️ **Внимание: уже выполняется задача!**\n\n"
             f"• **ID задачи:** `{active_id}`\n"
             f"• **Текущая стадия:** {stage}\n"
             f"• **Команда:** _{active_cmd}_\n\n"
-            f"Пожалуйста, дождитесь ее завершения или отправьте `СТОП` для отмены.",
-            parse_mode="Markdown"
+            f"Пожалуйста, дождитесь ее завершения или отправьте `СТОП` для отмены."
         )
         return
 
