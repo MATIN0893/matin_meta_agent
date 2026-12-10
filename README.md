@@ -12,6 +12,7 @@ Telegram-бот, который работает как автономная и�
 - **SRE Patrol 2.0** — фоновый цикл каждые 15 минут: читает логи сервисов, классифицирует сбой (TOKEN / CODE_CRASH / NETWORK), запускает Self-Heal, при неудаче перезапускает сервис (`services/patrol_service.py`, `services/patrol_supervisor.py`, `engine/self_heal.py`).
 - **Security Guard** — подтверждение деструктивных действий и маскировка секретов (`core/security.py`).
 - **Engineering Memory** — задачи, проекты и баги в `data/*.json` (`core/memory.py`).
+- **Continuous Learning** — ежедневный цикл изучения источников, постоянная база знаний, практики, weekly-отчёт в воскресенье (`core/knowledge.py`, `core/learning.py`, `core/scheduler.py`, `core/kb_sync.py`).
 - **Health-сервер** — HTTP-эндпоинты `/ping`, `/health`, `/status`, `/json` для Render health check (`services/health_service.py`).
 
 ## Команды бота
@@ -25,6 +26,9 @@ Telegram-бот, который работает как автономная и�
 | `/stop` | Остановить текущую задачу |
 | `/cancel` | Отменить задачу (алиас остановки) |
 | `/help` | Подсказка по работе на естественном языке |
+| `/learn` | Владелец: запустить цикл обучения сейчас |
+| `/knowledge [запрос]` | Владелец: поиск по базе знаний |
+| `/report` | Владелец: отправить еженедневный отчёт |
 
 Любое текстовое сообщение — задача: «проверь репозиторий X», «исправь ошибку 429 в Y», «создай агента для мониторинга», «задеплой Z».
 

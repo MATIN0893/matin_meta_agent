@@ -18,3 +18,17 @@ services:
         value: https://matin-forge-cloud.onrender.com
       - key: TEAM_AGENT_URL
         sync: false
+      - key: MATIN_OWNER_USERNAME
+        value: MATIN_0893
+      - key: MATIN_LEARNING_ENABLED
+        value: "1"
+      - key: MATIN_LEARNING_INTERVAL_HOURS
+        value: 20
+      - key: MATIN_DATA_DIR
+        value: data
+      - key: MATIN_KB_REPO
+        value: MATIN0893/matin_meta_agent
+      - key: MATIN_KB_BRANCH
+        value: kb-data
+      - key: MATIN_SCHEDULER_TICK
+        value: 300

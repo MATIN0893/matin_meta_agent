@@ -19,6 +19,7 @@ from bot.handlers.commands import start, repos, status, agents_cmd, help_cmd, st
 from bot.handlers.coding import code_cmd, sh_cmd
 from bot.handlers.team import team_cmd
 from bot.handlers.build_task import handle_message
+from bot.handlers.learning import learn_cmd, knowledge_cmd, report_cmd
 from services.health_service import run_health_server
 from services.patrol_supervisor import start_supervised_patrol
 from services.keepalive_pinger import start_keepalive
@@ -45,6 +46,26 @@ async def notify_startup(application):
         logger.info("Стартовое сообщение отправлено администратору.")
     except Exception as e:
         logger.warning(f"Не удалось отправить стартовое сообщение: {e}")
+
+
+def start_learning_scheduler(bot):
+    from core import scheduler
+    import asyncio
+    import threading
+    import time
+    from datetime import datetime, timezone
+
+    def loop():
+        while True:
+            now = datetime.now(timezone.utc)
+            if scheduler.learning_enabled():
+                if scheduler.daily_due(now):
+                    asyncio.run(scheduler.run_daily_and_notify(bot))
+                if scheduler.weekly_due(now):
+                    asyncio.run(scheduler.run_weekly_and_notify(bot))
+            time.sleep(scheduler.TICK_SECONDS)
+
+    threading.Thread(target=loop, daemon=True).start()
 
 
 def main():
@@ -78,6 +99,9 @@ def main():
     app.add_handler(CommandHandler("code", code_cmd))
     app.add_handler(CommandHandler("sh", sh_cmd))
     app.add_handler(CommandHandler("team", team_cmd))
+    app.add_handler(CommandHandler("learn", learn_cmd))
+    app.add_handler(CommandHandler("knowledge", knowledge_cmd))
+    app.add_handler(CommandHandler("report", report_cmd))
 
     app.add_handler(
         MessageHandler(
@@ -89,6 +113,7 @@ def main():
     app.post_init = notify_startup
 
     start_supervised_patrol(app.bot)
+    start_learning_scheduler(app.bot)
 
     logger.info("🤖 MATIN META Engineering OS запущена (SRE Patrol активен 24/7)")
     print("🤖 Meta Agent запущен (SRE Patrol активен)")
