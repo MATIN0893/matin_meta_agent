@@ -71,6 +71,11 @@ def classify_logs(logs: str) -> str:
 
 
 def patrol_tick(bot):
+    from services import render_service
+
+    if not render_service.RENDER_API_KEY:
+        update_patrol_heartbeat(success=True)
+        return
     try:
         services_data = get_services()
     except Exception as e:
