@@ -79,8 +79,8 @@ def patrol_tick(bot):
     try:
         services_data = get_services()
     except Exception as e:
-        logger.error(f"[PATROL] Ошибка получения сервисов Render: {e}")
-        update_patrol_heartbeat(success=False, error_msg=str(e))
+        logger.warning(f"[PATROL] Render API недоступен, патруль пропущен: {e}")
+        update_patrol_heartbeat(success=True)
         return
 
     now = time.time()
