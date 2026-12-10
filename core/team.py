@@ -22,7 +22,7 @@ from typing import Optional
 
 import httpx
 
-from core import team_prompts as P
+from core import kb_sync, knowledge, team_prompts as P
 from core.llm_client import call_llm
 
 logger = logging.getLogger("MATIN.TEAM")
@@ -36,6 +36,7 @@ WAKE_TIMEOUT = float(os.getenv("TEAM_WAKE_TIMEOUT", "80"))
 POST_LIMIT = 3800
 MAX_FILES = 60
 MAX_FILE_BYTES = 400_000
+TEAM_KNOWLEDGE_LIMIT = 30
 
 FILE_BLOCK_RE = re.compile(
     r"^###\s*FILE:\s*(?P<path>[^\n]+?)\s*\n```[^\n]*\n(?P<body>.*?)\n```",
@@ -109,6 +110,51 @@ def cancel_team_run(chat_id: int) -> bool:
     if task is not None and task is not current and not task.done():
         task.cancel()
     return True
+
+
+def load_team_knowledge() -> list[dict]:
+    """Read prior peer-exchange notes from the existing persistent knowledge base."""
+    try:
+        entries = knowledge.search_knowledge("team_exchange", limit=30)
+    except Exception:  # noqa: BLE001 - knowledge retrieval must not block team work
+        logger.exception("Could not load team exchange knowledge")
+        return []
+    return [
+        {"role": str(item.get("source_title") or item.get("title") or "team")[:40],
+         "text": str(item.get("summary") or item.get("explanation") or "")[:1200]}
+        for item in entries
+        if item.get("category") == "team_exchange" and (item.get("summary") or item.get("explanation"))
+    ]
+
+
+def save_team_knowledge(entries: list[dict]) -> None:
+    """Store new peer notes in SQLite and sync the existing GitHub kb-data branch."""
+    saved = 0
+    for item in entries:
+        role = str(item.get("role", "team"))[:40]
+        note = str(item.get("text", "")).strip()[:1200]
+        if not note:
+            continue
+        stamp = str(time.time_ns())
+        knowledge.add_knowledge({
+            "category": "team_exchange",
+            "title": f"Team exchange {role} {stamp}",
+            "summary": note,
+            "explanation": f"Peer exchange contribution from {role}.",
+            "source_url": f"team://exchange/{role}/{stamp}",
+            "source_title": role,
+            "status": "peer_exchange",
+            "level": 2,
+            "projects": "MATIN BRAIN CORE",
+            "practical_idea": "Apply only after checking relevance to the current task.",
+        })
+        saved += 1
+    if saved:
+        try:
+            if not kb_sync.push():
+                logger.warning("Team knowledge saved locally; GitHub kb-data sync was not confirmed")
+        except Exception:  # noqa: BLE001 - sync is best-effort, local DB remains authoritative
+            logger.exception("Team knowledge GitHub sync failed")
 
 
 def team_key() -> str:
@@ -387,6 +433,32 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
             run.check()
 
             plan = await _agree_plan(bot, client, run, mates, plan)
+
+            # Two bounded rounds create an actual cross-review: in round two,
+            # each agent has already received the other agent's first insights.
+            run.stage = "\u043e\u0431\u043c\u0435\u043d \u043e\u043f\u044b\u0442\u043e\u043c"
+            learned = load_team_knowledge()
+            new_learnings: list[dict] = []
+            for exchange_round in range(1, 3):
+                for mate in mates:
+                    try:
+                        insight = await ask_mate(
+                            client, run, mate,
+                            {"kind": "knowledge_exchange", "plan": plan,
+                             "assignment": f"\u041a\u0440\u0443\u0433 \u043e\u0431\u043c\u0435\u043d\u0430 \u043e\u043f\u044b\u0442\u043e\u043c {exchange_round}/2. \u0418\u0437\u0443\u0447\u0438 transcript \u0438 \u0434\u043e\u043f\u043e\u043b\u043d\u0438 \u0437\u043d\u0430\u043d\u0438\u044f \u043a\u043e\u043b\u043b\u0435\u0433.",},
+                        )
+                    except TeamError as e:
+                        await say(bot, chat_id, f"\u26a0\ufe0f \u041e\u0431\u043c\u0435\u043d \u043e\u043f\u044b\u0442\u043e\u043c: {e}")
+                        continue
+                    marker = "[\u0417\u041d\u0410\u041d\u0418\u0415 \u0414\u041b\u042f \u041a\u041e\u041c\u0410\u041d\u0414\u042b]"
+                    note = insight.split(marker, 1)[-1].strip() if marker in insight else insight.strip()
+                    if note:
+                        entry = {"role": mate.name, "text": note[:1200]}
+                        learned.append(entry)
+                        learned = learned[-TEAM_KNOWLEDGE_LIMIT:]
+                        new_learnings.append(entry)
+            if new_learnings:
+                save_team_knowledge(new_learnings)
             assignments = parse_assignments(plan, [m.role for m in mates])
 
             files: dict[str, str] = {}

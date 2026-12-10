@@ -134,13 +134,13 @@ def test_happy_path_delivers_zip_and_summary(monkeypatch):
 
     async def mate(client, run_, m, payload):
         calls.append(payload["kind"])
-        return {"review_plan": "[СОГЛАСЕН]", "execute": FORGE_OUT}[payload["kind"]]
+        return {"review_plan": "[OK]", "knowledge_exchange": "[KNOWLEDGE] Check inputs", "execute": FORGE_OUT}[payload["kind"]]
 
     _patch(monkeypatch, llm, mate)
     bot = FakeBot()
     run(run_team_task(bot, 1, "сайт для сервиса", 5))
 
-    assert calls == ["review_plan", "execute"]
+    assert calls == ["review_plan", "knowledge_exchange", "knowledge_exchange", "execute"]
     assert bot.documents and bot.documents[0][0] == "project.zip"
     names = zipfile.ZipFile(io.BytesIO(bot.documents[0][1])).namelist()
     assert set(names) == {"index.html", "css/style.css"}
@@ -193,6 +193,8 @@ def test_review_problems_trigger_single_fix_round(monkeypatch):
         kinds.append(payload["kind"])
         if payload["kind"] == "review_plan":
             return "[СОГЛАСЕН]"
+        if payload["kind"] == "knowledge_exchange":
+            return "[\u0417\u041d\u0410\u041d\u0418\u0415 \u0414\u041b\u042f \u041a\u041e\u041c\u0410\u041d\u0414\u042b] Check inputs."
         if payload["kind"] == "execute":
             return FORGE_OUT
         return "### FILE: index.html\n```html\n<h1>Исправлено</h1>\n```\n[СДЕЛАНО]"
@@ -201,7 +203,7 @@ def test_review_problems_trigger_single_fix_round(monkeypatch):
     bot = FakeBot()
     run(run_team_task(bot, 3, "сайт", 5))
 
-    assert kinds == ["review_plan", "execute", "fix"]
+    assert kinds == ["review_plan", "knowledge_exchange", "knowledge_exchange", "execute", "fix"]
     zf = zipfile.ZipFile(io.BytesIO(bot.documents[0][1]))
     assert "Исправлено" in zf.read("index.html").decode()
     assert "ревью после правок: ок" in "\n".join(bot.messages)
