@@ -1,6 +1,7 @@
 import asyncio
 import zipfile
 import io
+import json
 
 import pytest
 
@@ -144,10 +145,13 @@ def test_happy_path_delivers_zip_and_summary(monkeypatch):
     assert bot.documents and bot.documents[0][0] == "project.zip"
     names = zipfile.ZipFile(io.BytesIO(bot.documents[0][1])).namelist()
     assert set(names) == {"index.html", "css/style.css"}
-    final = "\n".join(bot.messages)
-    assert "[ИТОГ для Матина]" in final
-    assert "[УКАЖИ_ТЕЛЕФОН]" in final
-    assert "телефон и адрес" in final
+    final_msg = bot.messages[-1]
+    data = json.loads(final_msg)
+    assert data["task"] == "сайт для сервиса"
+    assert data["files"] == ["index.html", "css/style.css"]
+    assert data["need"] == "телефон и адрес"
+    assert data["placeholders"] == ["[УКАЖИ_ТЕЛЕФОН]"]
+    assert data["verdict"] == "ревью: ок"
     assert 1 not in team._active
 
 
@@ -206,7 +210,9 @@ def test_review_problems_trigger_single_fix_round(monkeypatch):
     assert kinds == ["review_plan", "knowledge_exchange", "knowledge_exchange", "execute", "fix"]
     zf = zipfile.ZipFile(io.BytesIO(bot.documents[0][1]))
     assert "Исправлено" in zf.read("index.html").decode()
-    assert "ревью после правок: ок" in "\n".join(bot.messages)
+    final_msg = bot.messages[-1]
+    data = json.loads(final_msg)
+    assert data["verdict"] == "ревью после правок: ок"
 
 
 def test_stop_cancels_before_delivery(monkeypatch):

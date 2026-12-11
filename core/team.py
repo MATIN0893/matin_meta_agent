@@ -11,6 +11,7 @@ Meta Agent ведёт протокол: [ПЛАН] -> согласование -
 
 import asyncio
 import io
+import json
 import logging
 import os
 import posixpath
@@ -28,7 +29,6 @@ from core.llm_client import call_llm
 logger = logging.getLogger("MATIN.TEAM")
 
 MAX_PLAN_ROUNDS = 2          # согласование плана: исходный + одна правка
-MAX_FIX_ROUNDS = 1           # правки после ревью
 MAX_CALLS_PER_BOT = 6        # жёсткий предел вызовов одного коллеги за задачу
 TOTAL_TIMEOUT = float(os.getenv("TEAM_TOTAL_TIMEOUT", "900"))
 MATE_TIMEOUT = float(os.getenv("TEAM_MATE_TIMEOUT", "170"))
@@ -260,8 +260,9 @@ def _chunks(text: str, size: int = POST_LIMIT) -> list[str]:
     return [text[i:i + size] for i in range(0, len(text), size)] or [""]
 
 
-async def say(bot, chat_id: int, text: str) -> None:
-    for chunk in _chunks(f"🧠 Meta Agent:\n{text}"):
+async def say(bot, chat_id: int, text: str, prefix: bool = True) -> None:
+    body = f"🧠 Meta Agent:\n{text}" if prefix else text
+    for chunk in _chunks(body):
         try:
             await bot.send_message(chat_id=chat_id, text=chunk)
         except Exception:  # noqa: BLE001 - сбой отправки не должен ронять задачу
@@ -491,10 +492,8 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
             if files:
                 review = await _review(bot, client, run, mates, files)
                 verdict = "ревью: ок" if review_ok(review) else "ревью: есть замечания"
-                fixes = 0
                 forge = next((m for m in mates if m.role == "forge"), None)
-                while not review_ok(review) and fixes < MAX_FIX_ROUNDS and forge is not None:
-                    fixes += 1
+                while not review_ok(review) and forge is not None:
                     run.stage = "правки по ревью"
                     try:
                         out = await ask_mate(
@@ -537,19 +536,23 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
 
 async def _deliver(bot, run: TeamRun, plan: str, files: dict, plain: list, verdict: str) -> None:
     run.stage = "итог"
-    lines = ["[ИТОГ для Матина]"]
-    if files:
-        lines.append(f"Готово: {len(files)} файл(ов), {verdict}.")
-        lines += [f"• {p}" for p in list(files)[:25]]
+    data: dict = {
+        "task": run.task,
+        "plan": plan,
+        "files": list(files.keys()),
+        "verdict": verdict,
+    }
     placeholders = sorted({ph for body in files.values() for ph in PLACEHOLDER_RE.findall(body)})
     if placeholders:
-        lines.append("Заполни перед запуском: " + ", ".join(placeholders))
+        data["placeholders"] = placeholders
     need = NEED_RE.search(plan)
     if need:
-        lines.append("Нужно от Матина: " + need.group(1).strip())
-    for item in plain:
-        lines.append(item[:1200])
-    await say(bot, run.chat_id, "\n".join(lines))
+        data["need"] = need.group(1).strip()
+    messages = [item[:1200] for item in plain if item.strip()]
+    if messages:
+        data["messages"] = messages
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    await say(bot, run.chat_id, payload, prefix=False)
     if files:
         data = make_zip(files)
         try:
