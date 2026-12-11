@@ -220,6 +220,17 @@ def review_ok(text: str) -> bool:
     return False
 
 
+CHAT_PREVIEW = 600
+
+
+def _preview(text: str, limit: int = CHAT_PREVIEW) -> str:
+    """Короткая версия для чата: участники задачи получают полный текст."""
+    text = text or ""
+    if len(text) <= limit:
+        return text
+    return text[:limit].rstrip() + "\n… (сокращено для чата, полный текст у участников)"
+
+
 def _safe_path(raw: str) -> Optional[str]:
     path = raw.strip().strip("`").replace("\\", "/")
     path = posixpath.normpath(path)
@@ -376,7 +387,7 @@ async def _agree_plan(bot, client, run: TeamRun, mates: list[Mate], plan: str) -
             extra=P.REVISE_INSTRUCTIONS.format(objections=joined) + f"\n\nПРЕДЫДУЩИЙ ПЛАН:\n{plan}",
         )
         run.transcript.append(f"Meta: {plan[:500]}")
-        await say(bot, run.chat_id, "Учёл возражения.\n\n" + plan[: POST_LIMIT - 200])
+        await say(bot, run.chat_id, "Учёл возражения.\n\n" + _preview(plan))
     return plan
 
 
@@ -403,7 +414,7 @@ async def _review(bot, client, run: TeamRun, mates: list[Mate], files: dict[str,
         max_tokens=900,
         timeout=60.0,
     )
-    await say(bot, run.chat_id, text[:POST_LIMIT - 100])
+    await say(bot, run.chat_id, _preview(text))
     return text
 
 
@@ -430,7 +441,7 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
             run.stage = "план"
             plan = await _make_plan(run, mates)
             run.transcript.append(f"Meta: {plan[:500]}")
-            await say(bot, chat_id, plan[:POST_LIMIT - 100])
+            await say(bot, chat_id, _preview(plan))
             run.check()
 
             plan = await _agree_plan(bot, client, run, mates, plan)
@@ -536,32 +547,49 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
 
 async def _deliver(bot, run: TeamRun, plan: str, files: dict, plain: list, verdict: str) -> None:
     run.stage = "итог"
-    data: dict = {
-        "task": run.task,
-        "plan": plan,
-        "files": list(files.keys()),
-        "verdict": verdict,
-    }
     placeholders = sorted({ph for body in files.values() for ph in PLACEHOLDER_RE.findall(body)})
-    if placeholders:
-        data["placeholders"] = placeholders
     need = NEED_RE.search(plan)
-    if need:
-        data["need"] = need.group(1).strip()
+    need_text = need.group(1).strip() if need else None
     messages = [item[:1200] for item in plain if item.strip()]
-    if messages:
-        data["messages"] = messages
-    payload = json.dumps(data, ensure_ascii=False, indent=2)
-    await say(bot, run.chat_id, payload, prefix=False)
+
+    summary: dict = {
+        "task": run.task,
+        "verdict": verdict,
+        "files": list(files.keys()),
+    }
+    if placeholders:
+        summary["placeholders"] = placeholders
+    if need_text:
+        summary["need"] = need_text
+    await say(bot, run.chat_id, json.dumps(summary, ensure_ascii=False, indent=2), prefix=False)
+
     if files:
-        data = make_zip(files)
+        bundle = {
+            "task": run.task,
+            "plan": plan,
+            "verdict": verdict,
+            "files": files,
+            "placeholders": placeholders,
+            "need": need_text,
+            "messages": messages,
+        }
         try:
             await bot.send_document(
                 chat_id=run.chat_id,
-                document=io.BytesIO(data),
+                document=io.BytesIO(make_zip(files)),
                 filename="project.zip",
                 caption="Проект целиком",
             )
         except Exception:  # noqa: BLE001
             logger.exception("Не удалось отправить zip")
             await say(bot, run.chat_id, "⚠️ Не удалось отправить zip с файлами.")
+        try:
+            await bot.send_document(
+                chat_id=run.chat_id,
+                document=io.BytesIO(json.dumps(bundle, ensure_ascii=False, indent=2).encode("utf-8")),
+                filename="project.json",
+                caption="Проект в формате JSON",
+            )
+        except Exception:
+            logger.exception("Не удалось отправить project.json")
+            await say(bot, run.chat_id, "⚠️ Не удалось отправить project.json.")

@@ -152,6 +152,11 @@ def test_happy_path_delivers_zip_and_summary(monkeypatch):
     assert data["need"] == "телефон и адрес"
     assert data["placeholders"] == ["[УКАЖИ_ТЕЛЕФОН]"]
     assert data["verdict"] == "ревью: ок"
+    assert [name for name, _ in bot.documents] == ["project.zip", "project.json"]
+    bundle = json.loads(bot.documents[1][1].decode("utf-8"))
+    assert bundle["files"]["index.html"].startswith("<h1>")
+    assert bundle["files"]["css/style.css"].startswith("body")
+    assert bundle["plan"].startswith("[ПЛАН]")
     assert 1 not in team._active
 
 
