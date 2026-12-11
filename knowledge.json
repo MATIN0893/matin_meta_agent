@@ -2,66 +2,66 @@
  "version": 1,
  "knowledge": [
   {
-   "created_at": "2026-12-11T08:56:17+00:00",
+   "created_at": "2026-12-11T10:31:31+00:00",
    "category": "aiogram",
-   "title": "aiogram – asynchronous Python framework for the Telegram Bot API",
-   "summary": "aiogram — это полностью асинхронный фреймворк на базе asyncio и aiohttp для создания Telegram‑ботов. Он поддерживает роутеры, магические фильтры, конечный автомат состояний и middlewares, а также типизацию через pydantic. Быстрый старт позволяет написать работающего эхо‑бота в ~30 строк кода.",
-   "explanation": "aiogram упрощает написание ботов: вы описываете функции‑обработчики, а фреймворк сам получает сообщения, проверяет условия (фильтры) и вызывает нужный код. Всё работает асинхронно, поэтому бот может обслуживать много запросов одновременно без блокировок.",
+   "title": "aiogram – асинхронный Python‑фреймворк для Telegram Bot API",
+   "summary": "aiogram — современный полностью асинхронный фреймворк для создания Telegram‑ботов на Python, построенный на asyncio и aiohttp. Он поддерживает типизацию, роутеры, magic‑фильтры, конечный автомат состояний и middlewares, что делает код бота небольшим и тестируемым. Быстрый старт позволяет написать эхо‑бота в ~30 строках кода.",
+   "explanation": "aiogram — это набор библиотек, который помогает писать ботов для Telegram, используя асинхронный Python. Вы описываете, какие сообщения обрабатываются, а фреймворк сам доставляет их в нужные функции, поддерживает состояния диалога и дополнительные слои (middlewares) для, например, проверки прав доступа.",
    "source_url": "https://aiogram.dev/",
    "source_title": "aiogram documentation",
    "version": "",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить подробнее роутеры, магические фильтры, конечный автомат состояний и middlewares; посмотреть примеры использования веб‑хуков, платежей и Mini Apps; ознакомиться с настройкой хранилищ (memory, Redis) для FSM.",
-   "practical_idea": "С помощью примера из документации создайте простой эхо‑бот: реализуйте обработчики команды /start и копирования полученных сообщений, запустите его через asyncio.run()."
+   "next_steps": "Изучить более подробно роутеры, magic‑фильтры, конечный автомат состояний и middlewares в официальной документации; попробовать подключить хранилище (memory/Redis) для FSM; рассмотреть варианты развертывания через веб‑хуки.",
+   "practical_idea": "Создать простой эхо‑бот, используя пример из раздела Quick start: объявить Bot и Dispatcher, написать обработчики для команды /start и для любого сообщения, а затем запустить polling через asyncio.run(main())."
   },
   {
-   "created_at": "2026-12-11T08:56:15+00:00",
+   "created_at": "2026-12-11T10:31:29+00:00",
    "category": "FastAPI",
-   "title": "FastAPI Release Notes",
-   "summary": "На странице перечислены последние версии FastAPI. Последний релиз — 0.167.0 от 2026‑12‑10, в котором добавлены новые функции и обновлена документация.",
-   "explanation": "Это список изменений в библиотеке FastAPI: каждая версия отмечена датой и типом изменений (например, новые возможности, исправления или несовместимые изменения). Самый свежий релиз 0.167.0 содержит новые возможности и обновления документации.",
+   "title": "FastAPI Release Notes – Latest Version 0.167.0",
+   "summary": "Самый свежий релиз FastAPI – версия 0.167.0, опубликованная 10 декабря 2026 года. В этом выпуске добавлены новые возможности и обновлена документация.",
+   "explanation": "Это значит, что команда FastAPI выпустила новую версию, в которой появились новые функции и улучшения в справочных материалах, что делает работу с фреймворком более удобной и мощной.",
    "source_url": "https://fastapi.tiangolo.com/release-notes/",
    "source_title": "FastAPI release notes",
    "version": "0.167.0",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить детали изменений в релизе 0.167.0, а также просмотреть описания функций и исправлений в официальных примечаниях к версии.",
-   "practical_idea": "Обновить проект до версии 0.167.0 (pip install -U fastapi) и ознакомиться с новыми функциями и изменениями в документации."
+   "next_steps": "Посмотреть детальное описание изменений в версии 0.167.0, а также сравнить их с предыдущими версиями, чтобы понять, какие новые функции могут быть полезны в ваших проектах.",
+   "practical_idea": "Откройте страницу релиз‑ноутов FastAPI и изучите раздел \"Features\" и \"Docs\" для версии 0.167.0, чтобы попробовать новые возможности в небольшом тестовом проекте."
   },
   {
-   "created_at": "2026-12-11T08:56:13+00:00",
+   "created_at": "2026-12-11T10:31:26+00:00",
    "category": "Python",
-   "title": "Новые возможности Python 3.13",
-   "summary": "Python 3.13 (выпущен 7 октября 2024 г.) принёс улучшенный интерактивный интерпретатор с цветными трассировками, экспериментальную поддержку свободнопоточного режима (PEP 703) и базовый JIT‑компилятор (PEP 744). Добавлены определённые семантики для изменения результата locals(), новые функции в модулях base64, copy и os, а также удалены устаревшие библиотеки согласно PEP 594.",
-   "explanation": "Теперь при работе в консоли Python вывод будет цветным, а ошибки легче читать. Можно включить режим без глобальной блокировки (GIL) и попробовать простой JIT‑компилятор, хотя они пока экспериментальны. Функция locals() теперь предсказуемо меняет словарь локальных переменных, а новые функции в стандартных модулях упрощают работу с данными и файловой системой.",
+   "title": "What’s New in Python 3.13",
+   "summary": "Python 3.13 (released 7 Oct 2024) brings a revamped interactive interpreter with colour‑enhanced tracebacks, experimental free‑threaded mode (PEP 703), and a basic JIT compiler (PEP 744). It also defines mutation semantics for locals(), adds new standard‑library features, and removes several deprecated modules.",
+   "explanation": "In plain language, Python 3.13 makes the REPL nicer by showing colours and clearer errors, lets you try running code without the global lock for better concurrency, and includes a simple just‑in‑time compiler that can speed up code (though it’s off by default). The locals() function now behaves predictably when you change its result, and the library got new helpers (like Z85 encoding, copy.replace, and a default dbm backend).",
    "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
    "source_title": "Python 3.13: What's New",
    "version": "3.13",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить детали PEP 667 (semantics of locals()), PEP 703 (free‑threaded CPython) и PEP 744 (basic JIT compiler), а также ознакомиться с новыми функциями в модулях argparse, base64, copy и os.",
-   "practical_idea": "Откройте интерактивный интерпретатор Python 3.13, выполните `locals()['x']=42` внутри функции и проверьте, изменилось ли значение переменной x; затем включите переменную окружения PYTHON_COLORS=1 и посмотрите, как цветные трассировки делают ошибки более читаемыми."
+   "next_steps": "Read the full PEPs referenced (PEP 667, 703, 744, 719) for deeper technical details, and explore the \"Porting to Python 3.13\" guide to understand migration considerations.",
+   "practical_idea": "Open a terminal and start the Python REPL; notice the coloured prompts and tracebacks. Then enable the free‑threaded mode by setting the environment variable PYTHON_FREETHREADED=1 (or use the –‑free-threaded flag) and run a small multithreaded script to observe any performance change."
   }
  ],
  "practice": [
   {
-   "task": "С помощью примера из документации создайте простой эхо‑бот: реализуйте обработчики команды /start и копирования полученных сообщений, запустите его через asyncio.run().",
+   "task": "Создать простой эхо‑бот, используя пример из раздела Quick start: объявить Bot и Dispatcher, написать обработчики для команды /start и для любого сообщения, а затем запустить polling через asyncio.run(main()).",
    "status": "запланировано",
-   "created_at": "2026-12-11T08:56:17+00:00"
+   "created_at": "2026-12-11T10:31:31+00:00"
   },
   {
-   "task": "Обновить проект до версии 0.167.0 (pip install -U fastapi) и ознакомиться с новыми функциями и изменениями в документации.",
+   "task": "Откройте страницу релиз‑ноутов FastAPI и изучите раздел \"Features\" и \"Docs\" для версии 0.167.0, чтобы попробовать новые возможности в небольшом тестовом проекте.",
    "status": "запланировано",
-   "created_at": "2026-12-11T08:56:15+00:00"
+   "created_at": "2026-12-11T10:31:29+00:00"
   },
   {
-   "task": "Откройте интерактивный интерпретатор Python 3.13, выполните `locals()['x']=42` внутри функции и проверьте, изменилось ли значение переменной x; затем включите переменную окружения PYTHON_COLORS=1 и посмотрите, как цветные трассировки делают ошибки более читаемыми.",
+   "task": "Open a terminal and start the Python REPL; notice the coloured prompts and tracebacks. Then enable the free‑threaded mode by setting the environment variable PYTHON_FREETHREADED=1 (or use the –‑free-threaded flag) and run a small multithreaded script to observe any performance change.",
    "status": "запланировано",
-   "created_at": "2026-12-11T08:56:13+00:00"
+   "created_at": "2026-12-11T10:31:26+00:00"
   }
  ]
 }
