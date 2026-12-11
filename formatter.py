@@ -19,6 +19,7 @@ def escape_mdv2(text: str) -> str:
 
 def close_code_blocks(text: str) -> str:
     """Close an unclosed fenced code block."""
+    text = text or ""
     lines = text.split('\n')
     fence_count = sum(1 for line in lines if line.lstrip().startswith('```'))
     if fence_count % 2 == 1:
