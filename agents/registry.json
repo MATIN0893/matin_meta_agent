@@ -19,5 +19,32 @@
       "created_via": "Agent Factory 2.0",
       "path": "agents/matin-monitor"
     }
+  },
+  "matin-restorer": {
+    "agent_id": "matin-restorer",
+    "name": "MATIN RESTORER",
+    "status": "ready",
+    "version": "1.0.0",
+    "description": "Восстанавливает репозитории: диагностика, ремонт Python-файлов через LLM, коммит",
+    "permissions": [
+      "github.read",
+      "github.write",
+      "repo.restore"
+    ],
+    "github_repo": "",
+    "render_service_id": "",
+    "health_url": "",
+    "created_at": 1796983799.0,
+    "updated_at": 1796983799.0,
+    "last_health_check": {},
+    "config": {
+      "module": "core.restorer",
+      "skills": [
+        "repo_status",
+        "repo_diagnose",
+        "repo_restore"
+      ],
+      "created_via": "skills-engine"
+    }
   }
 }

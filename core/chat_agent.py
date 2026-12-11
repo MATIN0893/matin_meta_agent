@@ -6,6 +6,8 @@ import time
 from datetime import datetime
 
 from core.llm_client import ask_openrouter, call_llm
+from core.restorer import format_report, parse_restore_intent, run_restore_skill
+from core.skills import skill_registry
 from core.task_engine import task_engine
 from engine.agent_registry import agent_registry
 from services.health_service import PATROL_STATS
@@ -48,6 +50,15 @@ def hello():
 - Сначала ответ, потом детали.
 - Не начинай с «Отличный вопрос!» и не заканчивай «чем ещё помочь».
 - Если не знаешь — скажи прямо, не выдумывай.
+
+ЧТО ТЫ УМЕЕШЬ:
+- Отвечать на вопросы о системе, агентах и сервисах.
+- Запускать скиллы MATIN RESTORER: «восстанови <репозиторий>» чинит битые
+  Python-файлы через LLM и коммитит, «восстанови репозиторий <имя>» — то же,
+  «почини репозиторий <имя>» — диагностика и ремонт.
+- Перезапускать сервис на Render: «перезапусти <сервис>».
+- Self-heal по логам: «почини <сервис>».
+Скиллы перечислены в живом контексте ниже — опирайся на них, не выдумывай.
 """
 
 AGENT_ACTION_RE = re.compile(
@@ -134,6 +145,12 @@ def build_context_block() -> str:
             )
     else:
         lines.append("Агенты в реестре: нет")
+
+    skills = skill_registry.list_skills()
+    if skills:
+        lines.append(f"Скиллы ({len(skills)}):")
+        for skill in skills:
+            lines.append(f"- {skill.name}: {skill.title} — {skill.description}")
 
     lines.append(
         f"Патруль: циклов={PATROL_STATS.get('total_runs', 0)}, "
@@ -272,6 +289,11 @@ def _answer(text: str) -> str:
 
 
 async def maybe_handle(text: str):
+    parsed = parse_restore_intent(text)
+    if parsed:
+        skill_name, target = parsed
+        result = await asyncio.to_thread(run_restore_skill, skill_name, target)
+        return format_report(result)
     if is_agent_action_intent(text):
         handled, reply = await asyncio.to_thread(_run_action, text)
         if handled and reply:

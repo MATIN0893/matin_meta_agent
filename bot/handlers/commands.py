@@ -216,6 +216,31 @@ async def chat_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await ui.reply(update, reply)
 
 
+async def skills_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+    if not is_allowed(user_id):
+        await update.message.reply_text("⛔ Доступ ограничен.")
+        return
+
+    from core.skills import skill_registry
+
+    skills = skill_registry.list_skills()
+    if not skills:
+        await ui.reply(update, "🧩 Скиллы не зарегистрированы.")
+        return
+
+    lines = ["🧩 **Скиллы MATIN:**\n"]
+    for skill in skills:
+        perms = ", ".join(skill.permissions)
+        lines.append(
+            f"• **{skill.title}** (`{skill.name}`)\n"
+            f"   {skill.description}\n"
+            f"   Доступ: `{perms}`\n"
+        )
+    lines.append("Пример: `восстанови matin-agent`")
+    await ui.reply(update, "\n".join(lines))
+
+
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     if not is_allowed(user_id):
@@ -227,6 +252,9 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "  `привет`, `что с агентами?` — короткий ответ по состоянию системы\n"
         "  `перезапусти matin-forge-cloud` — перезапуск сервиса на Render\n"
         "  `почини matin-forge-cloud` — self-heal с коммитом в GitHub\n"
+        "  `восстанови matin-agent` — восстановить репозиторий: диагностика, ремонт, коммит\n"
+        "  `восстанови репозиторий matin-agent` — то же самое, явная форма\n"
+        "  `/skills` — список доступных скиллов\n"
         "  `/chat <вопрос>` — принудительно обратиться к чат-агенту\n\n"
         "• **Управление активной задачей:**\n"
         "  `СТАТУС` или `STATUS CHECK` — узнать, на какой стадии находится текущая задача\n"
