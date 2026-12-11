@@ -2,96 +2,66 @@
  "version": 1,
  "knowledge": [
   {
-   "created_at": "2026-12-10T19:08:47+00:00",
-   "category": "team_exchange",
-   "title": "Team exchange Forge Cloud 1796929727816243262",
-   "summary": "[ЗНАНИЕ ДЛА КОМАНДЫ]  \n1️⃣ **Единый JSON‑schema** — определяем обязательные поля (title, description, components[], images[], solderTemp). CI проверяет каждую запись, отклоняя невалидные.  \n2️⃣ **Шаблоны Markdown в /templates** — включаем секции «Схема», «Пайка», «Тест», автогенерируемый блок «Таблица компонентов» из JSON, чтобы каждый мастер писал в одинаковом виде.  \n3️⃣ **Отдельный каталог /docs** для готовых PDF/HTML, генерируемых Pandoc в workflow; исходники остаются в /entries, images → /entries/images.  \n\n**Спорное:** полное автоматическое ревью без участия человека. AI‑проверка может не заметить нюансы схем (например, неверный тип транзистора или допуск к температуре пайки). Нужно минимум один живой ревьюер‑инженер.  \n\n**Практики из электроники:**  \n- Проверка диапазона температуры пайки (≤260 °C) в JSON‑schema; скрипт‑валидатор отклонит записи с превышением.  \n- Обязательная проверка наличия всех файлов‑изображений, указанных в markdown, в подпапке images.  \n- Автоматический подсчёт количества SMD‑компонентов > 0402 и вывод предупреждения, если их слишком много без указания микроскопа.  \n\n**Краткие правила:**  \n1️⃣ Все записи проходят JSON‑валидацию в CI.  \n2️⃣ PDF‑артефак",
-   "explanation": "Peer exchange contribution from Forge Cloud.",
-   "source_url": "team://exchange/Forge Cloud/1796929727816243262",
-   "source_title": "Forge Cloud",
-   "version": "",
-   "status": "peer_exchange",
-   "level": 2,
-   "projects": "MATIN BRAIN CORE",
-   "next_steps": "",
-   "practical_idea": "Apply only after checking relevance to the current task."
-  },
-  {
-   "created_at": "2026-12-10T19:08:47+00:00",
-   "category": "team_exchange",
-   "title": "Team exchange Forge Cloud 1796929727809239883",
-   "summary": "- Приём 1: единый JSON‑schema для записей → CI‑валидация.  \n- Приём 2: шаблоны Markdown в /templates, генерация PDF через Pandoc в workflow.  \n- Приём 3: отдельный каталог /docs для готовых PDF/HTML, не смешивать с исходниками.  \nСпорное: полностью автоматическое ревью без человека – AI может пропустить нюансы схемотехники, нужен минимум один ревьюер.  \nПрактики электроники: включать таблицу «Компонент‑Пин‑Замер» в JSON, проверять скриптом; хранить фото в подпапке images и проверять их наличие; фиксировать температуру пайки (≤260 °C) и валидировать диапазон.  \nКраткие правила:  \n1️⃣ Весь контент проходит JSON‑валидацию в CI.  \n2️⃣ PDF‑артефакты только в /docs.  \n3️⃣ Каждый PR → минимум один человек‑ревьюер.  \n4️⃣ Изображения рядом с записью в подпапке images.  \n5️⃣ При изменении шаблонов обновляй README.",
-   "explanation": "Peer exchange contribution from Forge Cloud.",
-   "source_url": "team://exchange/Forge Cloud/1796929727809239883",
-   "source_title": "Forge Cloud",
-   "version": "",
-   "status": "peer_exchange",
-   "level": 2,
-   "projects": "MATIN BRAIN CORE",
-   "next_steps": "",
-   "practical_idea": "Apply only after checking relevance to the current task."
-  },
-  {
-   "created_at": "2026-12-10T19:03:19+00:00",
+   "created_at": "2026-12-11T08:02:26+00:00",
    "category": "aiogram",
    "title": "aiogram – асинхронный Python‑фреймворк для Telegram Bot API",
-   "summary": "aiogram — современный полностью асинхронный фреймворк для создания Telegram‑ботов на Python, построенный на asyncio и aiohttp. Он поддерживает типизацию, роутеры, magic‑фильтры, конечный автомат состояний и middlewares, что делает код небольшим и тестируемым. Быстрый старт позволяет написать эхо‑бота в ~30 строках кода.",
-   "explanation": "aiogram помогает писать ботов, используя асинхронный код (не блокирует программу). Вы описываете, какие сообщения обрабатываются, а фреймворк сам доставляет их в нужные функции. Есть удобные инструменты: роутеры (разделяют обработчики), фильтры (выбирают сообщения), FSM (управляют диалогами) и middlewares (добавляют общие действия, например проверку доступа).",
+   "summary": "aiogram — современный полностью асинхронный фреймворк для создания Telegram‑ботов на Python, построенный на asyncio и aiohttp. Он поддерживает типизацию, роутеры, magic‑фильтры, конечный автомат состояний и middlewares, что делает код ботов небольшим и тестируемым. Быстрый старт позволяет написать эхо‑бота в ~30 строках кода.",
+   "explanation": "aiogram — это набор библиотек, который помогает писать ботов для Telegram, используя асинхронный Python. Вы описываете, какие сообщения обрабатываются, а фреймворк сам доставляет их в нужные функции, поддерживает состояния диалога и дополнительные слои (middlewares) для, например, проверки прав доступа.",
    "source_url": "https://aiogram.dev/",
    "source_title": "aiogram documentation",
    "version": "",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить подробнее роутеры, magic‑фильтры, FSM и middlewares; посмотреть примеры на GitHub; ознакомиться с настройкой веб‑хуков и интеграцией с Redis для хранения состояний.",
-   "practical_idea": "Создайте простой эхо‑бот, используя пример из «Quick start»: обработчик /start приветствует пользователя, а второй обработчик копирует любые полученные сообщения обратно в чат."
+   "next_steps": "Изучить более подробно роутеры, magic‑фильтры, конечный автомат состояний (FSM) и middlewares; ознакомиться с настройкой веб‑хуков, платежей и Mini Apps в официальной документации.",
+   "practical_idea": "Создайте простой эхо‑бот, скопировав пример из раздела «Quick start»: объявите Bot и Dispatcher, обработайте команду /start и отправьте обратно полученное сообщение."
   },
   {
-   "created_at": "2026-12-10T19:03:17+00:00",
+   "created_at": "2026-12-11T08:02:24+00:00",
    "category": "FastAPI Release Notes",
-   "title": "FastAPI 0.167.0 release",
-   "summary": "Версия 0.167.0 FastAPI была выпущена 10 декабря 2026 года и помечена как «Features».",
-   "explanation": "Это обновление добавило новые возможности в FastAPI; в списке изменений указано только, что в релизе присутствуют новые функции и документация.",
+   "title": "FastAPI 0.167.0 release (2026‑12‑10)",
+   "summary": "The most recent FastAPI version is 0.167.0, released on 10 December 2026. This release is marked as a Features update and includes documentation changes. It follows a rapid release cadence with daily updates in December 2026.",
+   "explanation": "FastAPI 0.167.0 is the newest version of the framework, announced on 10 Dec 2026. The release mainly adds new features and updates the docs, meaning developers get fresh capabilities and clearer guidance without major breaking changes.",
    "source_url": "https://fastapi.tiangolo.com/release-notes/",
    "source_title": "FastAPI release notes",
    "version": "0.167.0",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить подробный changelog версии 0.167.0, чтобы понять, какие именно функции были добавлены, и протестировать их в реальном приложении.",
-   "practical_idea": "Ознакомьтесь с разделом «Features» в документации FastAPI 0.167.0 и попробуйте применить одну из новых возможностей в небольшом тестовом проекте."
+   "next_steps": "Read the detailed 0.167.0 release notes on the FastAPI website to learn which specific features were added and how to use them in your projects.",
+   "practical_idea": "Create a small test project and upgrade the FastAPI dependency to 0.167.0, then explore the new features mentioned in the updated documentation (e.g., run the example apps from the docs)."
   },
   {
-   "created_at": "2026-12-10T19:03:15+00:00",
+   "created_at": "2026-12-11T08:02:22+00:00",
    "category": "Python",
-   "title": "Improved Interactive Interpreter with Color Support",
-   "summary": "Python 3.13 introduces a greatly improved interactive interpreter that displays colored prompts, tracebacks, and doctest output by default. Цветовую подсветку можно отключить с помощью переменных окружения PYTHON_COLORS или NO_COLOR. Улучшения также включают более информативные сообщения об ошибках.",
-   "explanation": "Теперь, когда вы запускаете python в консоли, интерфейс показывает подсветку синтаксиса и цветные трассировки ошибок, что делает их легче читать. Если вам не нужен цвет, достаточно установить переменную окружения PYTHON_COLORS=0 или NO_COLOR=1.",
+   "title": "What’s New in Python 3.13",
+   "summary": "Python 3.13, released 7 October 2024, adds a revamped interactive interpreter with colour‑highlighted tracebacks, experimental free‑threaded mode (PEP 703) and a basic JIT compiler (PEP 744). It also defines mutation semantics for locals(), introduces new standard‑library functions, and removes several deprecated modules.",
+   "explanation": "In plain language, Python 3.13 makes the REPL nicer (you get colours and better error messages), lets you try running code without the global lock for possible speed gains, and even includes a simple just‑in‑time compiler that can speed up code. It also clarifies how changing the dictionary returned by locals() works, adds handy functions like base64 z85encode/decode, and cleans up old, unused libraries.",
    "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
    "source_title": "Python 3.13: What's New",
    "version": "3.13",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить детали реализации в PEP 667 (locals()), PEP 703 (free‑threaded CPython) и PEP 744 (JIT‑компилятор), а также настройки окружения для управления цветом.",
-   "practical_idea": "Запустите интерактивный интерпретатор Python 3.13 и выполните несколько команд с ошибкой, чтобы увидеть цветные трассировки; затем задайте переменную PYTHON_COLORS=0 и повторите, чтобы убедиться, что цвет отключён."
+   "next_steps": "Изучить детали PEP 667 (locals()), PEP 703 (free‑threaded CPython) и PEP 744 (JIT‑компилятор), а также ознакомиться с новыми функциями в модулях argparse, base64, copy и os.",
+   "practical_idea": "Open a terminal and start the Python REPL; notice the coloured prompts and tracebacks. Then experiment with the new free‑threaded mode by running `python -X free_threaded script.py` (if your build supports it) and compare performance with the regular interpreter."
   }
  ],
  "practice": [
   {
-   "task": "Создайте простой эхо‑бот, используя пример из «Quick start»: обработчик /start приветствует пользователя, а второй обработчик копирует любые полученные сообщения обратно в чат.",
+   "task": "Создайте простой эхо‑бот, скопировав пример из раздела «Quick start»: объявите Bot и Dispatcher, обработайте команду /start и отправьте обратно полученное сообщение.",
    "status": "запланировано",
-   "created_at": "2026-12-10T19:03:19+00:00"
+   "created_at": "2026-12-11T08:02:26+00:00"
   },
   {
-   "task": "Ознакомьтесь с разделом «Features» в документации FastAPI 0.167.0 и попробуйте применить одну из новых возможностей в небольшом тестовом проекте.",
+   "task": "Create a small test project and upgrade the FastAPI dependency to 0.167.0, then explore the new features mentioned in the updated documentation (e.g., run the example apps from the docs).",
    "status": "запланировано",
-   "created_at": "2026-12-10T19:03:17+00:00"
+   "created_at": "2026-12-11T08:02:24+00:00"
   },
   {
-   "task": "Запустите интерактивный интерпретатор Python 3.13 и выполните несколько команд с ошибкой, чтобы увидеть цветные трассировки; затем задайте переменную PYTHON_COLORS=0 и повторите, чтобы убедиться, что цвет отключён.",
+   "task": "Open a terminal and start the Python REPL; notice the coloured prompts and tracebacks. Then experiment with the new free‑threaded mode by running `python -X free_threaded script.py` (if your build supports it) and compare performance with the regular interpreter.",
    "status": "запланировано",
-   "created_at": "2026-12-10T19:03:15+00:00"
+   "created_at": "2026-12-11T08:02:22+00:00"
   }
  ]
 }
