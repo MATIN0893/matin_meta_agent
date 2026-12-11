@@ -51,3 +51,18 @@ async def team_cmd(update, context):
 
 def stop_team_for_chat(chat_id: int) -> bool:
     return cancel_team_run(chat_id)
+
+
+async def journal_cmd(update, context):
+    """/journal — последние задачи команды и чем они кончились (только хозяин, только в разрешённом чате)."""
+    msg = update.effective_message
+    user = update.effective_user
+    chat = update.effective_chat
+    if msg is None or user is None or chat is None:
+        return
+    if not allowed_for_team(user.id) or not chat_allowed(chat.id, chat.type):
+        return
+    from core import team_journal
+
+    entries = await asyncio.to_thread(team_journal.recent, 8)
+    await msg.reply_text(team_journal.format_for_chat(entries)[:3900])

@@ -23,7 +23,7 @@ from typing import Optional
 
 import httpx
 
-from core import kb_sync, knowledge, team_prompts as P
+from core import kb_sync, knowledge, team_journal, team_prompts as P
 from core.llm_client import call_llm
 
 logger = logging.getLogger("MATIN.TEAM")
@@ -78,6 +78,12 @@ class TeamRun:
     calls: dict = field(default_factory=dict)
     awake: set = field(default_factory=set)
     transcript: list = field(default_factory=list)
+    plan: str = ""
+    files: dict = field(default_factory=dict)
+    verdict: str = ""
+    outcome: str = ""
+    decisions: list = field(default_factory=list)
+    journal_digest: str = ""
 
     def check(self) -> None:
         if self.cancelled:
@@ -312,7 +318,10 @@ async def ask_mate(client: httpx.AsyncClient, run: TeamRun, mate: Mate, payload:
     if run.calls[mate.role] > MAX_CALLS_PER_BOT:
         raise TeamError(f"{mate.name}: превышен лимит реплик ({MAX_CALLS_PER_BOT}).")
     await _wake(client, run, mate)
-    payload = {**payload, "task": run.task, "transcript": run.transcript[-30:]}
+    task_text = run.task[:5500]
+    if run.journal_digest:
+        task_text += "\n\nИЗ ЖУРНАЛА КОМАНДЫ (прошлые задачи, для контекста):\n" + run.journal_digest
+    payload = {**payload, "task": task_text, "transcript": run.transcript[-30:]}
     try:
         r = await client.post(
             f"{mate.url}/team/turn",
@@ -345,7 +354,12 @@ async def _make_plan(run: TeamRun, workers: list[Mate], extra: str = "") -> str:
     return await meta_llm(
         [
             {"role": "system", "content": meta_system()},
-            {"role": "user", "content": f"ЗАДАЧА МАТИНА:\n{run.task}\n\n{prompt}"},
+            {
+                "role": "user",
+                "content": f"ЗАДАЧА МАТИНА:\n{run.task}\n\n"
+                + (f"ЖУРНАЛ КОМАНДЫ (прошлые задачи и решения, учти если относится к делу):\n{run.journal_digest}\n\n" if run.journal_digest else "")
+                + prompt,
+            },
         ],
         max_tokens=1800,
     )
@@ -378,6 +392,7 @@ async def _agree_plan(bot, client, run: TeamRun, mates: list[Mate], plan: str) -
                 max_tokens=600,
             )
             run.transcript.append(f"Meta: {decision[:500]}")
+            run.decisions.append(decision)
             await say(bot, run.chat_id, decision)
             return plan
         run.check()
@@ -437,6 +452,7 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
             names = ", ".join(["Meta Agent"] + [m.name for m in mates])
             await say(bot, chat_id, f"Принял задачу. В команде: {names}. Начинаю с плана.")
             run.transcript.append(f"Матин: {run.task[:700]}")
+            run.journal_digest = await asyncio.to_thread(team_journal.digest)
 
             run.stage = "план"
             plan = await _make_plan(run, mates)
@@ -445,6 +461,7 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
             run.check()
 
             plan = await _agree_plan(bot, client, run, mates, plan)
+            run.plan = plan
 
             # Two bounded rounds create an actual cross-review: in round two,
             # each agent has already received the other agent's first insights.
@@ -496,6 +513,7 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
                     plain_results.append(f"{mate.name}:\n{out}")
 
             if not files and not plain_results:
+                run.outcome = team_journal.OUTCOME_EMPTY
                 await say(bot, chat_id, "[ИТОГ] Работа не выполнена: исполнители не ответили. Попробуй позже.")
                 return
 
@@ -525,21 +543,29 @@ async def run_team_task(bot, chat_id: int, task: str, user_id: int = 0) -> None:
                     review = await _review(bot, client, run, mates, files)
                     verdict = "ревью после правок: ок" if review_ok(review) else "после правок остались замечания"
 
+            run.files = files
+            run.verdict = verdict
+            run.outcome = team_journal.OUTCOME_DONE
             await _deliver(bot, run, plan, files, plain_results, verdict)
     except asyncio.CancelledError:
         run.cancelled = True
+        run.outcome = team_journal.OUTCOME_STOPPED
         try:
             await say(bot, chat_id, "🛑 Остановлено по команде.")
         except Exception:
             logger.exception("Не удалось отправить уведомление об остановке.")
     except Cancelled:
+        run.outcome = team_journal.OUTCOME_STOPPED
         await say(bot, chat_id, "🛑 Остановлено по команде.")
     except TeamError as e:
+        run.outcome = team_journal.OUTCOME_FAILED
         await say(bot, chat_id, f"🛑 Задача прервана: {e}")
     except Exception as e:  # noqa: BLE001
+        run.outcome = team_journal.OUTCOME_FAILED
         logger.exception("Сбой командной задачи")
         await say(bot, chat_id, f"🛑 Внутренняя ошибка: {e.__class__.__name__}: {str(e)[:200]}")
     finally:
+        await _write_journal(run)
         _active.pop(chat_id, None)
         if _active_tasks.get(chat_id) is current_task:
             _active_tasks.pop(chat_id, None)
@@ -593,3 +619,18 @@ async def _deliver(bot, run: TeamRun, plan: str, files: dict, plain: list, verdi
         except Exception:
             logger.exception("Не удалось отправить project.json")
             await say(bot, run.chat_id, "⚠️ Не удалось отправить project.json.")
+
+
+async def _write_journal(run: TeamRun) -> None:
+    """Записать итог задачи в журнал. Любой сбой журнала не должен влиять на ответ команды."""
+    if not run.outcome:
+        return
+    try:
+        team_journal.record_run(run, run.outcome)
+    except Exception:  # noqa: BLE001
+        logger.exception("Не удалось записать журнал")
+        return
+    try:
+        await asyncio.shield(asyncio.to_thread(team_journal.push_journal))
+    except BaseException:  # noqa: BLE001 - в т.ч. повторная отмена: локальная запись уже сделана
+        logger.warning("Отправка журнала в GitHub прервана; запись сохранена локально")

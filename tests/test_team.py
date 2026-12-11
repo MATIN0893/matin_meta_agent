@@ -50,7 +50,10 @@ def run(coro):
 
 
 @pytest.fixture(autouse=True)
-def _env(monkeypatch):
+def _env(monkeypatch, tmp_path):
+    # Тесты не пишут в настоящую базу знаний и не ходят в GitHub.
+    monkeypatch.setenv("MATIN_KB_PATH", str(tmp_path / "kb.db"))
+    monkeypatch.setattr(team.kb_sync, "push", lambda repo=None: True)
     monkeypatch.setenv("TEAM_KEY", "k")
     monkeypatch.delenv("TEAM_AGENT_URL", raising=False)
     team._active.clear()
