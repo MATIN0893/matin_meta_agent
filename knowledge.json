@@ -2,6 +2,51 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-12T06:58:45+00:00",
+   "category": "Render",
+   "title": "Render Documentation Overview",
+   "summary": "The Render documentation provides a comprehensive guide to deploying and scaling applications on the Render platform, covering services, datastores, workflows, networking, infrastructure-as-code, monitoring, and integrations. It includes quickstarts for many languages and frameworks, details on service types, deployment processes, and operational controls. The site also offers resources like the Render CLI, REST API, and Terraform provider for managing infrastructure.",
+   "explanation": "Render is a cloud platform that lets you easily launch web apps, APIs, static sites, databases, and background jobs. You connect your code repository, choose a service type (like web service or static site), configure settings (domains, environment variables, scaling), and Render handles building, deploying, and running it. It also provides tools for monitoring, scaling, and managing resources through a web dashboard, command‑line, or API.",
+   "source_url": "https://render.com/docs",
+   "source_title": "Render documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Review the detailed sections for specific service types (e.g., Web Services, Background Workers, Workflows) and explore the Render CLI and Terraform provider for automating deployments.",
+   "practical_idea": "Create a simple static website (e.g., an HTML page) in a GitHub repo, then use Render’s quickstart to deploy it as a static site and configure a custom domain."
+  },
+  {
+   "created_at": "2026-12-12T06:58:43+00:00",
+   "category": "Release",
+   "title": "Release GPT-6.3 Astra in GitHub Copilot",
+   "summary": "On December 12, 2026 GitHub announced the release of GPT‑6.3 Astra integrated into GitHub Copilot. This new model enhances code‑completion capabilities and provides more accurate suggestions for developers.",
+   "explanation": "GitHub Copilot now uses a newer AI model called GPT‑6.3 Astra, which means the tool can understand your code better and suggest more relevant code snippets, helping you write code faster and with fewer errors.",
+   "source_url": "https://github.blog/changelog/",
+   "source_title": "GitHub changelog",
+   "version": "GPT‑6.3",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Read the detailed release notes on the GitHub Changelog, explore the Copilot documentation for new features, and experiment with the model on different programming languages to assess its impact.",
+   "practical_idea": "Open a repository in VS Code, enable Copilot, and compare the suggestions you receive before and after the update to see the improvement in relevance and accuracy."
+  },
+  {
+   "created_at": "2026-12-12T06:58:41+00:00",
+   "category": "Security",
+   "title": "OWASP Top 10",
+   "summary": "OWASP Top 10 — это документ‑стандарт, описывающий наиболее критические риски безопасности веб‑приложений. Его принятие считается первым эффективным шагом к изменению культуры разработки в сторону более безопасного кода. Последняя версия — 2025 год.",
+   "explanation": "Простыми словами, OWASP Top 10 — это список из десяти самых распространённых уязвимостей веб‑приложений, который помогает разработчикам понять, какие проблемы нужно устранять в первую очередь, чтобы сделать программы безопаснее.",
+   "source_url": "https://owasp.org/www-project-top-ten/",
+   "source_title": "OWASP Top 10",
+   "version": "2025",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробное описание каждой из десяти рисков и методы их предотвращения.",
+   "practical_idea": "Внедрить документ в процесс разработки и провести проверку существующего веб‑приложения на соответствие требованиям OWASP Top 10."
+  },
+  {
    "created_at": "2026-12-11T10:58:35+00:00",
    "category": "aiogram",
    "title": "aiogram – asynchronous Python framework for the Telegram Bot API",
@@ -48,6 +93,21 @@
   }
  ],
  "practice": [
+  {
+   "task": "Create a simple static website (e.g., an HTML page) in a GitHub repo, then use Render’s quickstart to deploy it as a static site and configure a custom domain.",
+   "status": "запланировано",
+   "created_at": "2026-12-12T06:58:45+00:00"
+  },
+  {
+   "task": "Open a repository in VS Code, enable Copilot, and compare the suggestions you receive before and after the update to see the improvement in relevance and accuracy.",
+   "status": "запланировано",
+   "created_at": "2026-12-12T06:58:43+00:00"
+  },
+  {
+   "task": "Внедрить документ в процесс разработки и провести проверку существующего веб‑приложения на соответствие требованиям OWASP Top 10.",
+   "status": "запланировано",
+   "created_at": "2026-12-12T06:58:41+00:00"
+  },
   {
    "task": "С помощью примера из документации написать простой эхо‑бот: обработать команду /start и отвечать пользователю тем же сообщением, используя dp.message и message.send_copy.",
    "status": "запланировано",
