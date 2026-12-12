@@ -18,13 +18,15 @@ def escape_mdv2(text: str) -> str:
 
 
 def close_code_blocks(text: str) -> str:
-    """Close an unclosed fenced code block."""
+    """Close an unclosed fenced code block.
+
+    A fence opens only at the start of a line, so inline ``` in prose is left
+    alone. An odd number of fence lines means the last block never closed.
+    """
     text = text or ""
-    lines = text.split('\n')
-    fence_count = sum(1 for line in lines if line.lstrip().startswith('```'))
-    if fence_count % 2 == 1:
-        if not text.rstrip().endswith('```'):
-            text = text.rstrip('\n') + '\n```'
+    fence_lines = sum(1 for line in text.split('\n') if line.lstrip().startswith('```'))
+    if fence_lines % 2 == 1:
+        text = text.rstrip('\n') + '\n```'
     return text
 
 

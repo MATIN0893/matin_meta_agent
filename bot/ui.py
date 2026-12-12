@@ -122,6 +122,10 @@ def plain(text: str) -> str:
     return text
 
 
+def _is_not_modified(error: Exception) -> bool:
+    return "not modified" in str(error).lower()
+
+
 async def _send_one(method, html_text: str, plain_text: str, **kwargs) -> bool:
     """Send one already-sized chunk: HTML first, plain text as the fallback."""
     kwargs.pop("parse_mode", None)
@@ -129,7 +133,7 @@ async def _send_one(method, html_text: str, plain_text: str, **kwargs) -> bool:
         await method(html_text, parse_mode=ParseMode.HTML, **kwargs)
         return True
     except BadRequest as e:
-        if "Message is not modified" in str(e):
+        if _is_not_modified(e):
             return True
         logger.warning(f"[UI] HTML отклонён Telegram: {e}")
     except Exception as e:
@@ -138,7 +142,7 @@ async def _send_one(method, html_text: str, plain_text: str, **kwargs) -> bool:
         await method(plain_text, **kwargs)
         return True
     except BadRequest as e:
-        if "Message is not modified" in str(e):
+        if _is_not_modified(e):
             return True
         logger.error(f"[UI] plain-отправка отклонена: {e}")
     except Exception as e:

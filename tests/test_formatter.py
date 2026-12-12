@@ -20,6 +20,10 @@ class TestCloseCodeBlocks(unittest.TestCase):
         text = "одна ``` и хвост"
         self.assertEqual(close_code_blocks(text), text)
 
+    def test_trailing_fence_line_is_closed_even_when_text_ends_with_fence(self):
+        text = "```\na\n```\ntext\n```"
+        self.assertEqual(close_code_blocks(text), text + "\n```")
+
     def test_empty_text(self):
         self.assertEqual(close_code_blocks(""), "")
         self.assertEqual(close_code_blocks(None), "")
