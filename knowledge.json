@@ -2,6 +2,51 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-15T21:23:17+00:00",
+   "category": "Render",
+   "title": "Workflows on Render",
+   "summary": "Render Workflows позволяют выполнять цепочки длительных задач на распределённом вычислительном кластере. Вы определяете потоки (flows) и отдельные задачи (tasks), а затем запускаете их по расписанию или вручную. Это упрощает оркестрацию фоновых процессов и интеграцию с другими сервисами Render.",
+   "explanation": "Workflows — это способ собрать несколько шагов (например, скрипты, запросы к базе, обработку файлов) в одну последовательность, которую Render будет выполнять автоматически. Вы описываете, какие задачи должны выполняться и в каком порядке, а платформа заботится о запуске и масштабировании этих задач.",
+   "source_url": "https://render.com/docs",
+   "source_title": "Render documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробный туториал по Workflow, ознакомиться с синтаксисом определения flows и tasks в YAML, попробовать SDK (TypeScript или Python) для программного управления запусками.",
+   "practical_idea": "Создайте простой workflow, который каждый час запускает Python‑скрипт, сохраняющий текущую дату в базу PostgreSQL, используя Render CLI или YAML‑файл."
+  },
+  {
+   "created_at": "2026-12-15T21:23:15+00:00",
+   "category": "Release",
+   "title": "GitHub Enterprise Server 3.23 is now generally available",
+   "summary": "On December 15, 2026 GitHub announced that Enterprise Server version 3.23 has reached general availability. This means the latest stable build is ready for production use across organizations.",
+   "explanation": "GitHub Enterprise Server is the self‑hosted version of GitHub. Version 3.23 includes the newest features and fixes, and being generally available signals that GitHub considers it stable and supported for all customers.",
+   "source_url": "https://github.blog/changelog/",
+   "source_title": "GitHub changelog",
+   "version": "3.23",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Review the detailed release notes for Enterprise Server 3.23 to understand specific new features, security updates, and migration steps.",
+   "practical_idea": "Set up a staging environment, install GitHub Enterprise Server 3.23, and run a pilot migration of a small repository to verify compatibility before a full rollout."
+  },
+  {
+   "created_at": "2026-12-15T21:23:13+00:00",
+   "category": "Security",
+   "title": "OWASP Top 10",
+   "summary": "OWASP Top 10 — это документ‑стандарт, описывающий самые критические риски безопасности веб‑приложений. Его принятие считается первым эффективным шагом к изменению культуры разработки в сторону более безопасного кода. Последняя версия опубликована в 2025 году.",
+   "explanation": "Это список из десяти самых важных уязвимостей, о которых должны знать разработчики. Если команда использует этот список, она может проверять свои приложения и устранять самые опасные проблемы, делая программы безопаснее.",
+   "source_url": "https://owasp.org/www-project-top-ten/",
+   "source_title": "OWASP Top 10",
+   "version": "2025",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробный перечень и описание каждого из 10 рисков в версии 2025, а также методы их предотвращения и тестирования.",
+   "practical_idea": "Принять документ OWASP Top 10 и провести проверку текущих веб‑приложений на соответствие перечисленным рискам."
+  },
+  {
    "created_at": "2026-12-15T01:23:08+00:00",
    "category": "aiogram",
    "title": "aiogram – asynchronous Python framework for Telegram Bot API",
@@ -48,6 +93,21 @@
   }
  ],
  "practice": [
+  {
+   "task": "Создайте простой workflow, который каждый час запускает Python‑скрипт, сохраняющий текущую дату в базу PostgreSQL, используя Render CLI или YAML‑файл.",
+   "status": "запланировано",
+   "created_at": "2026-12-15T21:23:17+00:00"
+  },
+  {
+   "task": "Set up a staging environment, install GitHub Enterprise Server 3.23, and run a pilot migration of a small repository to verify compatibility before a full rollout.",
+   "status": "запланировано",
+   "created_at": "2026-12-15T21:23:15+00:00"
+  },
+  {
+   "task": "Принять документ OWASP Top 10 и провести проверку текущих веб‑приложений на соответствие перечисленным рискам.",
+   "status": "запланировано",
+   "created_at": "2026-12-15T21:23:13+00:00"
+  },
   {
    "task": "Write a simple echo bot (as shown in the quick‑start example) that replies with the same message it receives, using Bot, Dispatcher, and the @dp.message handler.",
    "status": "запланировано",
