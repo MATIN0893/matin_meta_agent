@@ -2,66 +2,61 @@
  "version": 1,
  "knowledge": [
   {
-   "created_at": "2026-12-14T03:59:04+00:00",
+   "created_at": "2026-12-15T01:23:08+00:00",
    "category": "aiogram",
-   "title": "aiogram – asynchronous Python framework for the Telegram Bot API",
-   "summary": "aiogram — это полностью асинхронный фреймворк на базе asyncio и aiohttp для создания Telegram‑ботов. Он поддерживает роутеры, магические фильтры, конечный автомат состояний и middlewares, а также типизацию через pydantic. Быстрый старт позволяет написать работающего эхо‑бота в ~30 строк кода.",
-   "explanation": "aiogram помогает писать ботов, используя современный асинхронный Python. Вы описываете, какие сообщения обрабатываются (фильтры), как они группируются (роутеры) и какие шаги диалога нужны (FSM). Всё это делает код небольшим, понятным и легко тестируемым.",
+   "title": "aiogram – asynchronous Python framework for Telegram Bot API",
+   "summary": "aiogram is a modern, fully asynchronous Python framework built on asyncio and aiohttp for creating Telegram bots. It provides typed models, routers, magic filters, a finite‑state machine and middlewares to keep bot code small and testable. Installation is via pip and requires Python 3.10+.",
+   "explanation": "Think of aiogram as a set of ready‑made building blocks that let you write Telegram bots using async Python. It handles receiving updates, routing them to the right functions, filtering messages, managing multi‑step conversations, and adding extra processing like authentication, all while giving you code completion and type checking.",
    "source_url": "https://aiogram.dev/",
    "source_title": "aiogram documentation",
    "version": "",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить подробнее роутеры, магические фильтры, работу конечного автомата состояний и создание собственных middlewares; ознакомиться с настройкой веб‑хуков и интеграцией с Redis для хранения состояний.",
-   "practical_idea": "С помощью примера из документации создайте простой эхо‑бот: обработчик /start приветствует пользователя, а второй обработчик копирует любые полученные сообщения обратно в чат."
+   "next_steps": "Изучить детали роутеров, фильтров (magic filters), конечного автомата состояний и middlewares в официальной документации, а также способы деплоя через веб‑хуки.",
+   "practical_idea": "Write a simple echo bot (as shown in the quick‑start example) that replies with the same message it receives, using Bot, Dispatcher, and the @dp.message handler."
   },
   {
-   "created_at": "2026-12-14T03:59:03+00:00",
-   "category": "FastAPI Release Notes",
-   "title": "FastAPI 0.168.0 release (2026‑12‑11)",
-   "summary": "Версия 0.168.0 FastAPI была выпущена 11 декабря 2026 года и помечена как «Features».",
-   "explanation": "Это новое обновление фреймворка FastAPI, в котором добавлены новые возможности. Точная природа функций не указана в тексте, но известно, что релиз содержит улучшения и новые функции.",
+   "created_at": "2026-12-15T01:23:06+00:00",
+   "category": "FastAPI",
+   "title": "FastAPI Release Notes",
+   "summary": "Страница содержит список последних версий FastAPI с номерами и датами релизов, начиная с 0.168.1 (2026‑12‑14). Подробного описания изменений в каждой версии в тексте нет.",
+   "explanation": "Это перечень выпущенных версий FastAPI и их дат, но без указания, какие именно функции, исправления или изменения были внесены в каждом релизе.",
    "source_url": "https://fastapi.tiangolo.com/release-notes/",
    "source_title": "FastAPI release notes",
-   "version": "0.168.0",
-   "status": "изучено",
+   "version": "0.168.1",
+   "status": "требует дальнейшего изучения",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить подробный список изменений и новых функций в полном changelog версии 0.168.0, а также проверить совместимость с текущим кодом.",
-   "practical_idea": "Установите последнюю версию FastAPI (`pip install fastapi==0.168.0`) и изучите новые возможности, сравнив их с предыдущей версией в небольшом тестовом проекте."
+   "next_steps": "Ознакомиться с полными описаниями изменений для каждой версии на соответствующих страницах релиз‑ноутсов FastAPI.",
+   "practical_idea": ""
   },
   {
-   "created_at": "2026-12-14T03:59:01+00:00",
+   "created_at": "2026-12-15T01:23:04+00:00",
    "category": "Python",
-   "title": "What’s New In Python 3.13",
-   "summary": "Python 3.13 introduces a revamped interactive interpreter with colour‑enhanced tracebacks, experimental free‑threaded execution (GIL disabled) and a basic JIT compiler. It also defines clear mutation semantics for locals(), adds new standard‑library features such as base64 Z85 support and a copy.replace() function, and removes several long‑deprecated modules.",
-   "explanation": "In simple words, Python 3.13 makes the REPL nicer by showing colours, lets you try running code without the global lock for better concurrency, and adds a tiny just‑in‑time compiler for speed. It also clarifies how changing the dictionary returned by locals() works, and brings handy new functions (e.g., Z85 encoding, copy.replace) while cleaning out old, unused modules.",
+   "title": "What’s New In Python 3.13",
+   "summary": "Python 3.13 introduces a revamped interactive interpreter with default colourised tracebacks, experimental free‑threaded execution (PEP 703) and a basic JIT compiler (PEP 744). It also defines mutation semantics for locals(), adds new standard‑library features such as Z85 encoding, copy.replace(), and a default dbm.sqlite3 backend, and removes several deprecated modules.",
+   "explanation": "In simple terms, Python 3.13 makes the REPL nicer by showing colours, lets you try a version that can run without the global lock, and adds a tiny just‑in‑time compiler for speed. It also clarifies how changes to the dictionary returned by locals() work and adds handy new functions to modules like base64 and copy, while cleaning out old, unused parts of the library.",
    "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
    "source_title": "Python 3.13: What's New",
    "version": "3.13",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить детали PEP 667, PEP 703 и PEP 744, а также руководство «Porting to Python 3.13» для миграции существующего кода.",
-   "practical_idea": "Open a terminal and start the new interactive interpreter (python) to see coloured prompts and tracebacks; then enable the experimental free‑threaded mode (as described in PEP 703) and run a small script to observe any concurrency differences."
+   "next_steps": "Изучить детали PEP 667, PEP 703 и PEP 744, а также протестировать производительность свободнопоточного режима и JIT‑компилятора на реальных скриптах.",
+   "practical_idea": "Open the new interactive interpreter (python3.13) and deliberately cause an error to see the colour‑highlighted traceback; then experiment with the new base64.z85encode() function on a sample string."
   }
  ],
  "practice": [
   {
-   "task": "С помощью примера из документации создайте простой эхо‑бот: обработчик /start приветствует пользователя, а второй обработчик копирует любые полученные сообщения обратно в чат.",
+   "task": "Write a simple echo bot (as shown in the quick‑start example) that replies with the same message it receives, using Bot, Dispatcher, and the @dp.message handler.",
    "status": "запланировано",
-   "created_at": "2026-12-14T03:59:04+00:00"
+   "created_at": "2026-12-15T01:23:08+00:00"
   },
   {
-   "task": "Установите последнюю версию FastAPI (`pip install fastapi==0.168.0`) и изучите новые возможности, сравнив их с предыдущей версией в небольшом тестовом проекте.",
+   "task": "Open the new interactive interpreter (python3.13) and deliberately cause an error to see the colour‑highlighted traceback; then experiment with the new base64.z85encode() function on a sample string.",
    "status": "запланировано",
-   "created_at": "2026-12-14T03:59:03+00:00"
-  },
-  {
-   "task": "Open a terminal and start the new interactive interpreter (python) to see coloured prompts and tracebacks; then enable the experimental free‑threaded mode (as described in PEP 703) and run a small script to observe any concurrency differences.",
-   "status": "запланировано",
-   "created_at": "2026-12-14T03:59:01+00:00"
+   "created_at": "2026-12-15T01:23:04+00:00"
   }
  ]
 }
