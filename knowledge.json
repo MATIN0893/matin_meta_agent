@@ -2,6 +2,36 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-17T13:23:37+00:00",
+   "category": "Render",
+   "title": "Render Documentation Overview",
+   "summary": "Render is a cloud platform that lets you deploy, scale, and manage applications, services, and data stores. It supports many languages, frameworks, Docker, and provides features like custom domains, environment variables, monitoring, and infrastructure‑as‑code. The documentation includes quickstarts, service types, networking, and integrations.",
+   "explanation": "Think of Render as a place where you can push your code and it automatically builds and runs it, handling things like databases, storage, and traffic routing for you. You connect your code repository, choose a service type (web, static site, background worker, etc.), set configuration like domains and secrets, and Render takes care of the rest, including scaling and monitoring.",
+   "source_url": "https://render.com/docs",
+   "source_title": "Render documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Read the detailed docs for specific service types (Web services, Background workers, Workflows), explore the Render CLI and Terraform provider, and try deploying a multi‑service application using a render.yaml blueprint.",
+   "practical_idea": "Create a simple static website (e.g., an HTML page) in a GitHub repo, connect it to Render using the Static Sites quickstart, and publish it with a custom domain."
+  },
+  {
+   "created_at": "2026-12-17T13:23:35+00:00",
+   "category": "GitHub Copilot",
+   "title": "GitHub Copilot is now generally available in Xcode",
+   "summary": "На 17 декабря 2026 года GitHub Copilot стал общедоступным в среде разработки Xcode.",
+   "explanation": "Это значит, что разработчики, использующие Xcode, могут подключить Copilot и получать подсказки кода прямо в редакторе, без необходимости отдельного плагина или бета‑версии.",
+   "source_url": "https://github.blog/changelog/",
+   "source_title": "GitHub changelog",
+   "version": "GA",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить официальную документацию по интеграции Copilot в Xcode, протестировать работу подсказок на разных проектах и сравнить эффективность с другими IDE.",
+   "practical_idea": "Включите Copilot в настройках Xcode и попробуйте написать небольшую функцию, наблюдая за предложениями AI в реальном времени."
+  },
+  {
    "created_at": "2026-12-16T17:23:27+00:00",
    "category": "aiogram",
    "title": "aiogram – asynchronous Python framework for the Telegram Bot API",
@@ -123,6 +153,16 @@
   }
  ],
  "practice": [
+  {
+   "task": "Create a simple static website (e.g., an HTML page) in a GitHub repo, connect it to Render using the Static Sites quickstart, and publish it with a custom domain.",
+   "status": "запланировано",
+   "created_at": "2026-12-17T13:23:37+00:00"
+  },
+  {
+   "task": "Включите Copilot в настройках Xcode и попробуйте написать небольшую функцию, наблюдая за предложениями AI в реальном времени.",
+   "status": "запланировано",
+   "created_at": "2026-12-17T13:23:35+00:00"
+  },
   {
    "task": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить скрипт, чтобы получить работающий эхо‑бот, отвечающий на /start и повторяющего любые полученные сообщения.",
    "status": "запланировано",
