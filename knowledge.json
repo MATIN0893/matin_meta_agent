@@ -2,6 +2,51 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-18T09:23:47+00:00",
+   "category": "aiogram",
+   "title": "aiogram – асинхронный фреймворк Python для Telegram Bot API",
+   "summary": "aiogram — это полностью асинхронный фреймворк на базе asyncio и aiohttp для создания ботов Telegram. Он поддерживает роутеры, магические фильтры, конечный автомат состояний и middlewares, а также полностью типизирован с помощью pydantic‑моделей. Быстрый старт позволяет написать эхо‑бота в ~30 строк кода.",
+   "explanation": "aiogram помогает писать ботов для Telegram, используя современный асинхронный Python. Вы описываете, какие сообщения обрабатываются (фильтры), как бот реагирует (обработчики), а также можете управлять диалогами через состояния и добавлять дополнительные слои (middlewares) для проверки прав, ограничения частоты и т.п. Всё это работает быстро и удобно, а ваш код легко тестировать.",
+   "source_url": "https://aiogram.dev/",
+   "source_title": "aiogram documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробнее роутеры, магические фильтры, конечный автомат состояний и middlewares; ознакомиться с настройкой веб‑хуков, платежей и Mini Apps; посмотреть примеры на GitHub.",
+   "practical_idea": "Создайте файл bot.py, установите aiogram через pip, задайте переменную окружения BOT_TOKEN и реализуйте простой эхо‑бот, который отвечает тем же сообщением, используя пример из раздела Quick start."
+  },
+  {
+   "created_at": "2026-12-18T09:23:46+00:00",
+   "category": "FastAPI",
+   "title": "Обзор релизов FastAPI",
+   "summary": "На странице Release Notes перечислены версии FastAPI от 0.150.0 до 0.168.3, выпущенные в конце 2026 года. Последняя версия 0.168.3 (2026‑12‑17) содержит исправления, а предыдущие версии включают новые функции, исправления, рефакторинг и breaking changes. Каждая запись указывает тип изменений (Features, Fixes, Docs, Translations, Internal, Breaking Changes).",
+   "explanation": "Это список обновлений FastAPI: какие версии вышли, когда и какие типы правок они принесли (новые возможности, исправления ошибок, изменения документации и т.д.). Самая свежая версия 0.168.3 исправляет ошибки и была опубликована 17 декабря 2026 года.",
+   "source_url": "https://fastapi.tiangolo.com/release-notes/",
+   "source_title": "FastAPI release notes",
+   "version": "0.168.3",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить детали изменений каждой версии (например, какие именно баги исправлены в 0.168.3) и проверить, как они влияют на ваш текущий проект FastAPI.",
+   "practical_idea": "Откройте страницу Release Notes и просмотрите запись 0.168.3, чтобы понять, какие баги были исправлены, а затем проверьте версии 0.168.2‑0.168.0, если нужны новые функции."
+  },
+  {
+   "created_at": "2026-12-18T09:23:44+00:00",
+   "category": "Python",
+   "title": "What’s New In Python 3.13",
+   "summary": "Python 3.13 introduces a revamped interactive interpreter with colour‑highlighted tracebacks, experimental free‑threaded execution (PEP 703) and a basic JIT compiler (PEP 744). It also defines mutation semantics for locals(), adds several new standard‑library features (e.g., base64 Z85 support, copy.replace, dbm.sqlite3 as default backend) and removes many deprecated modules.",
+   "explanation": "In simple terms, Python 3.13 makes the REPL nicer by showing colours and clearer errors, lets you try running code without the global lock, and even includes a tiny just‑in‑time compiler. The language itself got clearer rules for changing locals() and new helpers in modules like base64 and copy, while old, unused parts of the library were finally taken out.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
+   "source_title": "Python 3.13: What's New",
+   "version": "3.13",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить детали PEP 703 (free‑threaded CPython), PEP 744 (JIT compiler) и PEP 667 (locals() semantics), а также ознакомиться с руководством «Porting to Python 3.13» для миграции существующего кода.",
+   "practical_idea": "Open a terminal, start the Python REPL and notice the coloured prompts and tracebacks; then run Python with the environment variable PYTHON_FREETHREADED=1 (or the flag from PEP 703) to experiment with free‑threaded mode, observing any performance differences on a simple script."
+  },
+  {
    "created_at": "2026-12-17T13:23:37+00:00",
    "category": "Render",
    "title": "Render Documentation Overview",
@@ -153,6 +198,21 @@
   }
  ],
  "practice": [
+  {
+   "task": "Создайте файл bot.py, установите aiogram через pip, задайте переменную окружения BOT_TOKEN и реализуйте простой эхо‑бот, который отвечает тем же сообщением, используя пример из раздела Quick start.",
+   "status": "запланировано",
+   "created_at": "2026-12-18T09:23:47+00:00"
+  },
+  {
+   "task": "Откройте страницу Release Notes и просмотрите запись 0.168.3, чтобы понять, какие баги были исправлены, а затем проверьте версии 0.168.2‑0.168.0, если нужны новые функции.",
+   "status": "запланировано",
+   "created_at": "2026-12-18T09:23:46+00:00"
+  },
+  {
+   "task": "Open a terminal, start the Python REPL and notice the coloured prompts and tracebacks; then run Python with the environment variable PYTHON_FREETHREADED=1 (or the flag from PEP 703) to experiment with free‑threaded mode, observing any performance differences on a simple script.",
+   "status": "запланировано",
+   "created_at": "2026-12-18T09:23:44+00:00"
+  },
   {
    "task": "Create a simple static website (e.g., an HTML page) in a GitHub repo, connect it to Render using the Static Sites quickstart, and publish it with a custom domain.",
    "status": "запланировано",
