@@ -28,6 +28,7 @@ from services.health_service import run_health_server
 from services.patrol_supervisor import start_supervised_patrol
 from services.keepalive_pinger import start_keepalive
 from core.task_engine import task_engine
+from multiverse_bot.worker import start_multiverse_bot
 
 
 def build_revision() -> str:
@@ -120,7 +121,11 @@ def main():
     start_supervised_patrol(app.bot)
     start_learning_scheduler(app.bot)
 
-    logger.info("🤖 MATIN META Engineering OS запущена (SRE Patrol активен 24/7)")
+    # The second Telegram bot has its own asyncio loop/thread and handlers.
+    # META's Application and existing handlers are deliberately untouched.
+    start_multiverse_bot()
+
+    logger.info("🤖 MATIN META Engineering OS запущена (SRE Patrol активен)")
     print("🤖 Meta Agent запущен (SRE Patrol активен)")
 
     app.run_polling(timeout=30, drop_pending_updates=True)
