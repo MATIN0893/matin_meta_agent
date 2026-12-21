@@ -2,6 +2,36 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-21T17:24:25+00:00",
+   "category": "FastAPI",
+   "title": "Обзор релиз-нот FastAPI",
+   "summary": "На странице релиз-нот FastAPI перечислены версии от 0.151.0 до 0.168.4 с датами публикаций в 2026‑2025 годах. Для каждой версии указаны типы изменений: Features, Fixes, Breaking Changes, Docs, Translations и Internal.",
+   "explanation": "Это список всех обновлений FastAPI за последние месяцы. Каждая запись показывает номер версии, когда она вышла и какие изменения были внесены — новые возможности, исправления ошибок или крупные изменения, которые могут потребовать адаптации кода.",
+   "source_url": "https://fastapi.tiangolo.com/release-notes/",
+   "source_title": "FastAPI release notes",
+   "version": "0.168.4",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить детали конкретных изменений в каждой версии, особенно Breaking Changes, чтобы понять, как они влияют на существующий код.",
+   "practical_idea": "Откройте страницу релиз-нот FastAPI и найдите последнюю версию (0.168.4), чтобы увидеть, какие новые функции и исправления доступны, и попробуйте применить одну из новых функций в небольшом тестовом проекте."
+  },
+  {
+   "created_at": "2026-12-21T17:24:24+00:00",
+   "category": "Python",
+   "title": "Experimental Free‑Threaded CPython (PEP 703)",
+   "summary": "Python 3.13 introduces experimental support for running the interpreter with the global interpreter lock (GIL) disabled, enabling true free‑threaded execution. This feature is optional and intended for testing and performance experimentation.",
+   "explanation": "Normally Python allows only one thread to execute Python code at a time because of the GIL. In 3.13 you can turn the GIL off, so multiple threads can run Python bytecode simultaneously, which may improve performance for multi‑threaded programs, though it’s still experimental and may have bugs.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
+   "source_title": "Python 3.13: What's New",
+   "version": "3.13",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить детали реализации и ограничения в PEP 703, а также проверить совместимость существующего кода с режимом без GIL.",
+   "practical_idea": ""
+  },
+  {
    "created_at": "2026-12-20T21:24:17+00:00",
    "category": "GitHub",
    "title": "Deprecation of GitHub Copilot models on December 18, 2026",
@@ -273,6 +303,11 @@
   }
  ],
  "practice": [
+  {
+   "task": "Откройте страницу релиз-нот FastAPI и найдите последнюю версию (0.168.4), чтобы увидеть, какие новые функции и исправления доступны, и попробуйте применить одну из новых функций в небольшом тестовом проекте.",
+   "status": "запланировано",
+   "created_at": "2026-12-21T17:24:25+00:00"
+  },
   {
    "task": "Review the Copilot model usage in your projects and migrate any code that relies on the deprecated models to the currently supported versions before the deadline.",
    "status": "запланировано",
