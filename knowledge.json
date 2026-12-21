@@ -2,396 +2,66 @@
  "version": 1,
  "knowledge": [
   {
-   "created_at": "2026-12-21T17:24:25+00:00",
-   "category": "FastAPI",
-   "title": "Обзор релиз-нот FastAPI",
-   "summary": "На странице релиз-нот FastAPI перечислены версии от 0.151.0 до 0.168.4 с датами публикаций в 2026‑2025 годах. Для каждой версии указаны типы изменений: Features, Fixes, Breaking Changes, Docs, Translations и Internal.",
-   "explanation": "Это список всех обновлений FastAPI за последние месяцы. Каждая запись показывает номер версии, когда она вышла и какие изменения были внесены — новые возможности, исправления ошибок или крупные изменения, которые могут потребовать адаптации кода.",
+   "created_at": "2026-12-21T21:56:29+00:00",
+   "category": "aiogram",
+   "title": "aiogram – асинхронный фреймворк Python для Telegram Bot API",
+   "summary": "aiogram — это современный полностью асинхронный фреймворк для создания Telegram‑ботов на Python, построенный на asyncio и aiohttp. Он поддерживает роутеры, magic‑filters, конечный автомат состояний и middlewares, а также полностью типизирован с помощью pydantic‑моделей. Быстрый старт позволяет написать простой эхо‑бот в ~30 строк кода.",
+   "explanation": "aiogram помогает писать ботов, которые работают быстро и без блокировок, используя возможности асинхронного Python. Вы описываете, какие сообщения обрабатываются (фильтры), как они группируются (роутеры) и какие шаги диалога нужны (состояния). Всё это упрощает тестирование и поддержку кода.",
+   "source_url": "https://aiogram.dev/",
+   "source_title": "aiogram documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробнее роутеры, magic‑filters, FSM и middlewares в официальной документации; попробовать подключить хранилище состояний (memory, Redis) и реализовать многошаговый диалог.",
+   "practical_idea": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить скрипт, чтобы получить работающий эхо‑бот, а затем добавить обработчик команды /start, используя фильтр CommandStart()."
+  },
+  {
+   "created_at": "2026-12-21T21:56:28+00:00",
+   "category": "Release Notes",
+   "title": "FastAPI Release Notes – Latest Version 0.168.4",
+   "summary": "The most recent FastAPI release is version 0.168.4, published on 2026‑12‑21. It contains internal fixes and no new user‑facing features. This continues the regular cadence of minor updates after the previous 0.168.x releases.",
+   "explanation": "FastAPI’s developers publish a short note for each version. The newest entry, 0.168.4, was released on December 21 2026 and mainly fixes internal issues; it doesn’t add new API features or documentation changes. It follows a series of releases (0.168.3, 0.168.2, etc.) that mostly addressed bugs or internal improvements.",
    "source_url": "https://fastapi.tiangolo.com/release-notes/",
    "source_title": "FastAPI release notes",
    "version": "0.168.4",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить детали конкретных изменений в каждой версии, особенно Breaking Changes, чтобы понять, как они влияют на существующий код.",
-   "practical_idea": "Откройте страницу релиз-нот FastAPI и найдите последнюю версию (0.168.4), чтобы увидеть, какие новые функции и исправления доступны, и попробуйте применить одну из новых функций в небольшом тестовом проекте."
+   "next_steps": "Review the detailed changelog for version 0.168.4 to understand the specific internal fixes, and monitor upcoming releases for new features or breaking changes.",
+   "practical_idea": "Open the FastAPI release‑notes page, locate version 0.168.4, and compare the listed fixes with your current project’s dependencies to see if you should upgrade now."
   },
   {
-   "created_at": "2026-12-21T17:24:24+00:00",
-   "category": "Python",
-   "title": "Experimental Free‑Threaded CPython (PEP 703)",
-   "summary": "Python 3.13 introduces experimental support for running the interpreter with the global interpreter lock (GIL) disabled, enabling true free‑threaded execution. This feature is optional and intended for testing and performance experimentation.",
-   "explanation": "Normally Python allows only one thread to execute Python code at a time because of the GIL. In 3.13 you can turn the GIL off, so multiple threads can run Python bytecode simultaneously, which may improve performance for multi‑threaded programs, though it’s still experimental and may have bugs.",
-   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
-   "source_title": "Python 3.13: What's New",
-   "version": "3.13",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить детали реализации и ограничения в PEP 703, а также проверить совместимость существующего кода с режимом без GIL.",
-   "practical_idea": ""
-  },
-  {
-   "created_at": "2026-12-20T21:24:17+00:00",
-   "category": "GitHub",
-   "title": "Deprecation of GitHub Copilot models on December 18, 2026",
-   "summary": "GitHub announced that certain Copilot models will be retired on December 18, 2026. The deprecation applies to the models listed as “GitHub Copilot models deprecated on December 18, 2026”. This change is part of the regular update cycle for Copilot services.",
-   "explanation": "GitHub is stopping support for some older AI models used by Copilot on the specified date, so users will need to switch to newer models to keep using Copilot features.",
-   "source_url": "https://github.blog/changelog/",
-   "source_title": "GitHub changelog",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Следить за дальнейшими анонсами GitHub о новых моделях Copilot и обновлять настройки интеграций в соответствии с рекомендациями.",
-   "practical_idea": "Review the Copilot model usage in your projects and migrate any code that relies on the deprecated models to the currently supported versions before the deadline."
-  },
-  {
-   "created_at": "2026-12-20T01:24:09+00:00",
-   "category": "aiogram",
-   "title": "aiogram – асинхронный Python‑фреймворк для Telegram Bot API",
-   "summary": "aiogram — современный полностью асинхронный фреймворк для создания Telegram‑ботов на Python, построенный на asyncio и aiohttp. Он поддерживает роутеры, magic‑filters, конечный автомат состояний и middlewares, а также полностью типизирован с помощью pydantic‑моделей. Быстрый старт позволяет написать эхо‑бота в ~30 строках кода.",
-   "explanation": "aiogram помогает писать ботов, используя асинхронный код, так что бот может одновременно обрабатывать много сообщений без блокировок. Вы описываете, какие сообщения обрабатываются (фильтры), как они распределяются (роутеры) и можете хранить состояние диалога (FSM). Всё это упрощает поддержку и тестирование кода.",
-   "source_url": "https://aiogram.dev/",
-   "source_title": "aiogram documentation",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить более подробно роутеры, magic‑filters, FSM и middlewares в официальной документации; попробовать подключить хранилище (memory/Redis) для состояний; реализовать бота на webhook.",
-   "practical_idea": "С помощью примера из документации создайте простой эхо‑бот: реализуйте обработчики команды /start и копирования полученных сообщений, запустите его через polling."
-  },
-  {
-   "created_at": "2026-12-20T01:24:08+00:00",
-   "category": "FastAPI",
-   "title": "FastAPI Release Notes – Recent Versions",
-   "summary": "The release notes list recent FastAPI versions from 0.150.0 up to 0.168.3 (2026-12-17), indicating features, fixes, docs, translations, internal changes, and breaking changes. The latest version 0.168.3 includes internal fixes.",
-   "explanation": "Это список изменений в FastAPI: какие версии вышли, когда, и какие типы правок (фичи, исправления, документация и т.д.) были внесены.",
-   "source_url": "https://fastapi.tiangolo.com/release-notes/",
-   "source_title": "FastAPI release notes",
-   "version": "0.168.3",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить детали каждой версии в полном changelog, особенно breaking changes и новые функции.",
-   "practical_idea": "Обновить проект до версии 0.168.3 и проверить, какие новые функции или исправления могут улучшить ваш код."
-  },
-  {
-   "created_at": "2026-12-19T05:23:56+00:00",
-   "category": "Render",
-   "title": "Обзор документации Render",
-   "summary": "Render предоставляет полную документацию по развертыванию и масштабированию приложений, включая быстрые старты, типы сервисов, хранилища данных, инфраструктуру как код и мониторинг. Каждый раздел доступен в виде Markdown и можно получить индекс всех страниц через llms.txt.",
-   "explanation": "Это руководство объясняет, как использовать платформу Render: от подключения репозитория и автоматических деплоев до настройки баз данных, сетей и наблюдения за приложениями, а также как управлять инфраструктурой через YAML‑файлы.",
-   "source_url": "https://render.com/docs",
-   "source_title": "Render documentation",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить отдельные типы сервисов (Web services, Static sites, Background workers), детали работы деплоев и настройки инфраструктуры как кода (Blueprints, Terraform).",
-   "practical_idea": "Создать и задеплоить простой статический сайт через быстрый старт в Render, используя готовый шаблон и подключив собственный репозиторий."
-  },
-  {
-   "created_at": "2026-12-19T05:23:54+00:00",
-   "category": "GitHub Copilot",
-   "title": "GitHub Copilot теперь общедоступен в Xcode",
-   "summary": "В декабре 2026 года GitHub объявил, что Copilot стал общедоступным в среде разработки Xcode. Это значит, что пользователи macOS могут использовать AI‑подсказки непосредственно в Xcode без ограничений бета‑версии. Функция доступна всем подписчикам Copilot.",
-   "explanation": "GitHub Copilot – это инструмент, который предлагает автодополнение кода, используя искусственный интеллект. Теперь его можно включить в Xcode, официальном IDE от Apple, и получать предложения кода прямо во время написания приложений для iOS/macOS.",
-   "source_url": "https://github.blog/changelog/",
-   "source_title": "GitHub changelog",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить официальную документацию по интеграции Copilot в Xcode, протестировать его в разных проектах и оценить влияние на продуктивность разработки.",
-   "practical_idea": "Установите последнюю версию Xcode, включите GitHub Copilot в настройках расширений и попробуйте написать простую функцию, наблюдая за предложениями AI."
-  },
-  {
-   "created_at": "2026-12-18T09:23:47+00:00",
-   "category": "aiogram",
-   "title": "aiogram – асинхронный фреймворк Python для Telegram Bot API",
-   "summary": "aiogram — это полностью асинхронный фреймворк на базе asyncio и aiohttp для создания ботов Telegram. Он поддерживает роутеры, магические фильтры, конечный автомат состояний и middlewares, а также полностью типизирован с помощью pydantic‑моделей. Быстрый старт позволяет написать эхо‑бота в ~30 строк кода.",
-   "explanation": "aiogram помогает писать ботов для Telegram, используя современный асинхронный Python. Вы описываете, какие сообщения обрабатываются (фильтры), как бот реагирует (обработчики), а также можете управлять диалогами через состояния и добавлять дополнительные слои (middlewares) для проверки прав, ограничения частоты и т.п. Всё это работает быстро и удобно, а ваш код легко тестировать.",
-   "source_url": "https://aiogram.dev/",
-   "source_title": "aiogram documentation",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить подробнее роутеры, магические фильтры, конечный автомат состояний и middlewares; ознакомиться с настройкой веб‑хуков, платежей и Mini Apps; посмотреть примеры на GitHub.",
-   "practical_idea": "Создайте файл bot.py, установите aiogram через pip, задайте переменную окружения BOT_TOKEN и реализуйте простой эхо‑бот, который отвечает тем же сообщением, используя пример из раздела Quick start."
-  },
-  {
-   "created_at": "2026-12-18T09:23:46+00:00",
-   "category": "FastAPI",
-   "title": "Обзор релизов FastAPI",
-   "summary": "На странице Release Notes перечислены версии FastAPI от 0.150.0 до 0.168.3, выпущенные в конце 2026 года. Последняя версия 0.168.3 (2026‑12‑17) содержит исправления, а предыдущие версии включают новые функции, исправления, рефакторинг и breaking changes. Каждая запись указывает тип изменений (Features, Fixes, Docs, Translations, Internal, Breaking Changes).",
-   "explanation": "Это список обновлений FastAPI: какие версии вышли, когда и какие типы правок они принесли (новые возможности, исправления ошибок, изменения документации и т.д.). Самая свежая версия 0.168.3 исправляет ошибки и была опубликована 17 декабря 2026 года.",
-   "source_url": "https://fastapi.tiangolo.com/release-notes/",
-   "source_title": "FastAPI release notes",
-   "version": "0.168.3",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить детали изменений каждой версии (например, какие именно баги исправлены в 0.168.3) и проверить, как они влияют на ваш текущий проект FastAPI.",
-   "practical_idea": "Откройте страницу Release Notes и просмотрите запись 0.168.3, чтобы понять, какие баги были исправлены, а затем проверьте версии 0.168.2‑0.168.0, если нужны новые функции."
-  },
-  {
-   "created_at": "2026-12-18T09:23:44+00:00",
+   "created_at": "2026-12-21T21:56:26+00:00",
    "category": "Python",
    "title": "What’s New In Python 3.13",
-   "summary": "Python 3.13 introduces a revamped interactive interpreter with colour‑highlighted tracebacks, experimental free‑threaded execution (PEP 703) and a basic JIT compiler (PEP 744). It also defines mutation semantics for locals(), adds several new standard‑library features (e.g., base64 Z85 support, copy.replace, dbm.sqlite3 as default backend) and removes many deprecated modules.",
-   "explanation": "In simple terms, Python 3.13 makes the REPL nicer by showing colours and clearer errors, lets you try running code without the global lock, and even includes a tiny just‑in‑time compiler. The language itself got clearer rules for changing locals() and new helpers in modules like base64 and copy, while old, unused parts of the library were finally taken out.",
+   "summary": "Python 3.13, released 7 October 2024, adds a greatly improved interactive interpreter with colour support, experimental free‑threaded execution (PEP 703) and a basic JIT compiler (PEP 744). It also defines mutation semantics for locals(), introduces new standard‑library features such as base64.z85encode/decode and copy.replace, and removes several deprecated modules per PEP 594.",
+   "explanation": "In simple terms, Python 3.13 makes the REPL nicer (it now shows colours and better error messages), lets you try running code without the global lock, and includes a first‑step JIT that can speed up code. The locals() function now behaves predictably when you change its result, and the standard library got handy new functions (e.g., Z85 encoding, a replace helper for copying objects) while cleaning out old, unused modules.",
    "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
    "source_title": "Python 3.13: What's New",
    "version": "3.13",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить детали PEP 703 (free‑threaded CPython), PEP 744 (JIT compiler) и PEP 667 (locals() semantics), а также ознакомиться с руководством «Porting to Python 3.13» для миграции существующего кода.",
-   "practical_idea": "Open a terminal, start the Python REPL and notice the coloured prompts and tracebacks; then run Python with the environment variable PYTHON_FREETHREADED=1 (or the flag from PEP 703) to experiment with free‑threaded mode, observing any performance differences on a simple script."
-  },
-  {
-   "created_at": "2026-12-17T13:23:37+00:00",
-   "category": "Render",
-   "title": "Render Documentation Overview",
-   "summary": "Render is a cloud platform that lets you deploy, scale, and manage applications, services, and data stores. It supports many languages, frameworks, Docker, and provides features like custom domains, environment variables, monitoring, and infrastructure‑as‑code. The documentation includes quickstarts, service types, networking, and integrations.",
-   "explanation": "Think of Render as a place where you can push your code and it automatically builds and runs it, handling things like databases, storage, and traffic routing for you. You connect your code repository, choose a service type (web, static site, background worker, etc.), set configuration like domains and secrets, and Render takes care of the rest, including scaling and monitoring.",
-   "source_url": "https://render.com/docs",
-   "source_title": "Render documentation",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Read the detailed docs for specific service types (Web services, Background workers, Workflows), explore the Render CLI and Terraform provider, and try deploying a multi‑service application using a render.yaml blueprint.",
-   "practical_idea": "Create a simple static website (e.g., an HTML page) in a GitHub repo, connect it to Render using the Static Sites quickstart, and publish it with a custom domain."
-  },
-  {
-   "created_at": "2026-12-17T13:23:35+00:00",
-   "category": "GitHub Copilot",
-   "title": "GitHub Copilot is now generally available in Xcode",
-   "summary": "На 17 декабря 2026 года GitHub Copilot стал общедоступным в среде разработки Xcode.",
-   "explanation": "Это значит, что разработчики, использующие Xcode, могут подключить Copilot и получать подсказки кода прямо в редакторе, без необходимости отдельного плагина или бета‑версии.",
-   "source_url": "https://github.blog/changelog/",
-   "source_title": "GitHub changelog",
-   "version": "GA",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить официальную документацию по интеграции Copilot в Xcode, протестировать работу подсказок на разных проектах и сравнить эффективность с другими IDE.",
-   "practical_idea": "Включите Copilot в настройках Xcode и попробуйте написать небольшую функцию, наблюдая за предложениями AI в реальном времени."
-  },
-  {
-   "created_at": "2026-12-16T17:23:27+00:00",
-   "category": "aiogram",
-   "title": "aiogram – asynchronous Python framework for the Telegram Bot API",
-   "summary": "aiogram — это полностью асинхронный фреймворк на базе asyncio и aiohttp для создания Telegram‑ботов. Он поддерживает роутеры, магические фильтры, конечный автомат состояний и middlewares, а также типизацию через pydantic‑модели. Быстрый старт позволяет написать эхо‑бота в ~30 строк кода.",
-   "explanation": "aiogram помогает писать ботов, используя современный асинхронный Python. Вы описываете, какие сообщения обрабатываются, а фреймворк сам доставляет их в нужные функции, поддерживая удобные фильтры, состояния диалогов и дополнительные слои (middlewares). Всё типизировано, поэтому IDE подсказывает ошибки ещё до запуска.",
-   "source_url": "https://aiogram.dev/",
-   "source_title": "aiogram documentation",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить более подробно роутеры, фильтры, конечный автомат состояний и middlewares в официальной документации, а также способы деплоя через веб‑хуки.",
-   "practical_idea": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить скрипт, чтобы получить работающий эхо‑бот, отвечающий на /start и повторяющего любые полученные сообщения."
-  },
-  {
-   "created_at": "2026-12-16T17:23:25+00:00",
-   "category": "FastAPI",
-   "title": "Обзор раздела Release Notes FastAPI",
-   "summary": "На странице перечислены версии FastAPI с датами релизов и типами изменений (Features, Fixes, Breaking Changes и др.). Последний зафиксированный релиз — 0.168.1 от 2026‑12‑14.",
-   "explanation": "Это список всех опубликованных заметок о выпусках FastAPI: каждая запись содержит номер версии, дату и категорию изменений, что позволяет быстро увидеть, какие улучшения или исправления были внесены в каждый релиз.",
-   "source_url": "https://fastapi.tiangolo.com/release-notes/",
-   "source_title": "FastAPI release notes",
-   "version": "0.168.1",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить содержимое отдельных релизов (например, 0.168.1, 0.168.0, 0.167.0) для получения подробных описаний изменений и рекомендаций по миграции.",
-   "practical_idea": "Откройте детали релиза 0.168.1, чтобы изучить конкретные новые возможности или исправления, и сравните их с предыдущими версиями для планирования обновления проекта."
-  },
-  {
-   "created_at": "2026-12-15T21:23:17+00:00",
-   "category": "Render",
-   "title": "Workflows on Render",
-   "summary": "Render Workflows позволяют выполнять цепочки длительных задач на распределённом вычислительном кластере. Вы определяете потоки (flows) и отдельные задачи (tasks), а затем запускаете их по расписанию или вручную. Это упрощает оркестрацию фоновых процессов и интеграцию с другими сервисами Render.",
-   "explanation": "Workflows — это способ собрать несколько шагов (например, скрипты, запросы к базе, обработку файлов) в одну последовательность, которую Render будет выполнять автоматически. Вы описываете, какие задачи должны выполняться и в каком порядке, а платформа заботится о запуске и масштабировании этих задач.",
-   "source_url": "https://render.com/docs",
-   "source_title": "Render documentation",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить подробный туториал по Workflow, ознакомиться с синтаксисом определения flows и tasks в YAML, попробовать SDK (TypeScript или Python) для программного управления запусками.",
-   "practical_idea": "Создайте простой workflow, который каждый час запускает Python‑скрипт, сохраняющий текущую дату в базу PostgreSQL, используя Render CLI или YAML‑файл."
-  },
-  {
-   "created_at": "2026-12-15T21:23:15+00:00",
-   "category": "Release",
-   "title": "GitHub Enterprise Server 3.23 is now generally available",
-   "summary": "On December 15, 2026 GitHub announced that Enterprise Server version 3.23 has reached general availability. This means the latest stable build is ready for production use across organizations.",
-   "explanation": "GitHub Enterprise Server is the self‑hosted version of GitHub. Version 3.23 includes the newest features and fixes, and being generally available signals that GitHub considers it stable and supported for all customers.",
-   "source_url": "https://github.blog/changelog/",
-   "source_title": "GitHub changelog",
-   "version": "3.23",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Review the detailed release notes for Enterprise Server 3.23 to understand specific new features, security updates, and migration steps.",
-   "practical_idea": "Set up a staging environment, install GitHub Enterprise Server 3.23, and run a pilot migration of a small repository to verify compatibility before a full rollout."
-  },
-  {
-   "created_at": "2026-12-15T21:23:13+00:00",
-   "category": "Security",
-   "title": "OWASP Top 10",
-   "summary": "OWASP Top 10 — это документ‑стандарт, описывающий самые критические риски безопасности веб‑приложений. Его принятие считается первым эффективным шагом к изменению культуры разработки в сторону более безопасного кода. Последняя версия опубликована в 2025 году.",
-   "explanation": "Это список из десяти самых важных уязвимостей, о которых должны знать разработчики. Если команда использует этот список, она может проверять свои приложения и устранять самые опасные проблемы, делая программы безопаснее.",
-   "source_url": "https://owasp.org/www-project-top-ten/",
-   "source_title": "OWASP Top 10",
-   "version": "2025",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить подробный перечень и описание каждого из 10 рисков в версии 2025, а также методы их предотвращения и тестирования.",
-   "practical_idea": "Принять документ OWASP Top 10 и провести проверку текущих веб‑приложений на соответствие перечисленным рискам."
-  },
-  {
-   "created_at": "2026-12-15T01:23:08+00:00",
-   "category": "aiogram",
-   "title": "aiogram – asynchronous Python framework for Telegram Bot API",
-   "summary": "aiogram is a modern, fully asynchronous Python framework built on asyncio and aiohttp for creating Telegram bots. It provides typed models, routers, magic filters, a finite‑state machine and middlewares to keep bot code small and testable. Installation is via pip and requires Python 3.10+.",
-   "explanation": "Think of aiogram as a set of ready‑made building blocks that let you write Telegram bots using async Python. It handles receiving updates, routing them to the right functions, filtering messages, managing multi‑step conversations, and adding extra processing like authentication, all while giving you code completion and type checking.",
-   "source_url": "https://aiogram.dev/",
-   "source_title": "aiogram documentation",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить детали роутеров, фильтров (magic filters), конечного автомата состояний и middlewares в официальной документации, а также способы деплоя через веб‑хуки.",
-   "practical_idea": "Write a simple echo bot (as shown in the quick‑start example) that replies with the same message it receives, using Bot, Dispatcher, and the @dp.message handler."
-  },
-  {
-   "created_at": "2026-12-15T01:23:06+00:00",
-   "category": "FastAPI",
-   "title": "FastAPI Release Notes",
-   "summary": "Страница содержит список последних версий FastAPI с номерами и датами релизов, начиная с 0.168.1 (2026‑12‑14). Подробного описания изменений в каждой версии в тексте нет.",
-   "explanation": "Это перечень выпущенных версий FastAPI и их дат, но без указания, какие именно функции, исправления или изменения были внесены в каждом релизе.",
-   "source_url": "https://fastapi.tiangolo.com/release-notes/",
-   "source_title": "FastAPI release notes",
-   "version": "0.168.1",
-   "status": "требует дальнейшего изучения",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Ознакомиться с полными описаниями изменений для каждой версии на соответствующих страницах релиз‑ноутсов FastAPI.",
-   "practical_idea": ""
-  },
-  {
-   "created_at": "2026-12-15T01:23:04+00:00",
-   "category": "Python",
-   "title": "What’s New In Python 3.13",
-   "summary": "Python 3.13 introduces a revamped interactive interpreter with default colourised tracebacks, experimental free‑threaded execution (PEP 703) and a basic JIT compiler (PEP 744). It also defines mutation semantics for locals(), adds new standard‑library features such as Z85 encoding, copy.replace(), and a default dbm.sqlite3 backend, and removes several deprecated modules.",
-   "explanation": "In simple terms, Python 3.13 makes the REPL nicer by showing colours, lets you try a version that can run without the global lock, and adds a tiny just‑in‑time compiler for speed. It also clarifies how changes to the dictionary returned by locals() work and adds handy new functions to modules like base64 and copy, while cleaning out old, unused parts of the library.",
-   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
-   "source_title": "Python 3.13: What's New",
-   "version": "3.13",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить детали PEP 667, PEP 703 и PEP 744, а также протестировать производительность свободнопоточного режима и JIT‑компилятора на реальных скриптах.",
-   "practical_idea": "Open the new interactive interpreter (python3.13) and deliberately cause an error to see the colour‑highlighted traceback; then experiment with the new base64.z85encode() function on a sample string."
+   "next_steps": "Read the full PEPs referenced (PEP 667, 703, 744, 719) for deeper technical details, and consult the \"Porting to Python 3.13\" guide to learn how to migrate existing codebases.",
+   "practical_idea": "Open a terminal, run python without any flags, and notice the coloured prompts and tracebacks. Then try the new function base64.z85encode(b'hello') to see Z85 encoding in action, or experiment with copy.replace(your_object) if your object defines __replace__()."
   }
  ],
  "practice": [
   {
-   "task": "Откройте страницу релиз-нот FastAPI и найдите последнюю версию (0.168.4), чтобы увидеть, какие новые функции и исправления доступны, и попробуйте применить одну из новых функций в небольшом тестовом проекте.",
+   "task": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить скрипт, чтобы получить работающий эхо‑бот, а затем добавить обработчик команды /start, используя фильтр CommandStart().",
    "status": "запланировано",
-   "created_at": "2026-12-21T17:24:25+00:00"
+   "created_at": "2026-12-21T21:56:29+00:00"
   },
   {
-   "task": "Review the Copilot model usage in your projects and migrate any code that relies on the deprecated models to the currently supported versions before the deadline.",
+   "task": "Open the FastAPI release‑notes page, locate version 0.168.4, and compare the listed fixes with your current project’s dependencies to see if you should upgrade now.",
    "status": "запланировано",
-   "created_at": "2026-12-20T21:24:17+00:00"
+   "created_at": "2026-12-21T21:56:28+00:00"
   },
   {
-   "task": "С помощью примера из документации создайте простой эхо‑бот: реализуйте обработчики команды /start и копирования полученных сообщений, запустите его через polling.",
+   "task": "Open a terminal, run python without any flags, and notice the coloured prompts and tracebacks. Then try the new function base64.z85encode(b'hello') to see Z85 encoding in action, or experiment with copy.replace(your_object) if your object defines __replace__().",
    "status": "запланировано",
-   "created_at": "2026-12-20T01:24:09+00:00"
-  },
-  {
-   "task": "Обновить проект до версии 0.168.3 и проверить, какие новые функции или исправления могут улучшить ваш код.",
-   "status": "запланировано",
-   "created_at": "2026-12-20T01:24:08+00:00"
-  },
-  {
-   "task": "Создать и задеплоить простой статический сайт через быстрый старт в Render, используя готовый шаблон и подключив собственный репозиторий.",
-   "status": "запланировано",
-   "created_at": "2026-12-19T05:23:56+00:00"
-  },
-  {
-   "task": "Установите последнюю версию Xcode, включите GitHub Copilot в настройках расширений и попробуйте написать простую функцию, наблюдая за предложениями AI.",
-   "status": "запланировано",
-   "created_at": "2026-12-19T05:23:54+00:00"
-  },
-  {
-   "task": "Создайте файл bot.py, установите aiogram через pip, задайте переменную окружения BOT_TOKEN и реализуйте простой эхо‑бот, который отвечает тем же сообщением, используя пример из раздела Quick start.",
-   "status": "запланировано",
-   "created_at": "2026-12-18T09:23:47+00:00"
-  },
-  {
-   "task": "Откройте страницу Release Notes и просмотрите запись 0.168.3, чтобы понять, какие баги были исправлены, а затем проверьте версии 0.168.2‑0.168.0, если нужны новые функции.",
-   "status": "запланировано",
-   "created_at": "2026-12-18T09:23:46+00:00"
-  },
-  {
-   "task": "Open a terminal, start the Python REPL and notice the coloured prompts and tracebacks; then run Python with the environment variable PYTHON_FREETHREADED=1 (or the flag from PEP 703) to experiment with free‑threaded mode, observing any performance differences on a simple script.",
-   "status": "запланировано",
-   "created_at": "2026-12-18T09:23:44+00:00"
-  },
-  {
-   "task": "Create a simple static website (e.g., an HTML page) in a GitHub repo, connect it to Render using the Static Sites quickstart, and publish it with a custom domain.",
-   "status": "запланировано",
-   "created_at": "2026-12-17T13:23:37+00:00"
-  },
-  {
-   "task": "Включите Copilot в настройках Xcode и попробуйте написать небольшую функцию, наблюдая за предложениями AI в реальном времени.",
-   "status": "запланировано",
-   "created_at": "2026-12-17T13:23:35+00:00"
-  },
-  {
-   "task": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить скрипт, чтобы получить работающий эхо‑бот, отвечающий на /start и повторяющего любые полученные сообщения.",
-   "status": "запланировано",
-   "created_at": "2026-12-16T17:23:27+00:00"
-  },
-  {
-   "task": "Откройте детали релиза 0.168.1, чтобы изучить конкретные новые возможности или исправления, и сравните их с предыдущими версиями для планирования обновления проекта.",
-   "status": "запланировано",
-   "created_at": "2026-12-16T17:23:25+00:00"
-  },
-  {
-   "task": "Создайте простой workflow, который каждый час запускает Python‑скрипт, сохраняющий текущую дату в базу PostgreSQL, используя Render CLI или YAML‑файл.",
-   "status": "запланировано",
-   "created_at": "2026-12-15T21:23:17+00:00"
-  },
-  {
-   "task": "Set up a staging environment, install GitHub Enterprise Server 3.23, and run a pilot migration of a small repository to verify compatibility before a full rollout.",
-   "status": "запланировано",
-   "created_at": "2026-12-15T21:23:15+00:00"
-  },
-  {
-   "task": "Принять документ OWASP Top 10 и провести проверку текущих веб‑приложений на соответствие перечисленным рискам.",
-   "status": "запланировано",
-   "created_at": "2026-12-15T21:23:13+00:00"
-  },
-  {
-   "task": "Write a simple echo bot (as shown in the quick‑start example) that replies with the same message it receives, using Bot, Dispatcher, and the @dp.message handler.",
-   "status": "запланировано",
-   "created_at": "2026-12-15T01:23:08+00:00"
-  },
-  {
-   "task": "Open the new interactive interpreter (python3.13) and deliberately cause an error to see the colour‑highlighted traceback; then experiment with the new base64.z85encode() function on a sample string.",
-   "status": "запланировано",
-   "created_at": "2026-12-15T01:23:04+00:00"
+   "created_at": "2026-12-21T21:56:26+00:00"
   }
  ]
 }
