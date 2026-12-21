@@ -147,10 +147,10 @@ async def _run_polling() -> None:
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_message))
     await app.initialize()
     try:
-        await app.start()
         if app.updater is None:
             raise RuntimeError("Telegram updater is unavailable")
         await app.updater.start_polling(drop_pending_updates=True)
+        await app.start()
         me = await app.bot.get_me()
         logger.info("MATIN MULTIVERSE ChatGPT bot started as @%s", me.username)
         await asyncio.Event().wait()
