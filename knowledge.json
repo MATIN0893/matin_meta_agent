@@ -2,6 +2,36 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-23T14:03:29+00:00",
+   "category": "FastAPI",
+   "title": "FastAPI Release Notes",
+   "summary": "Страница релиз‑ноутов FastAPI перечисляет все версии проекта с датами выпуска и типами изменений (Features, Fixes, Docs, Breaking Changes, Refactors и др.). Последняя зафиксированная версия 0.168.4 опубликована 21‑12‑2026. Для каждой версии указана категория изменений, но детали не раскрыты в данном фрагменте.",
+   "explanation": "Это список всех обновлений FastAPI: какие версии вышли, когда и какие типы правок (новые функции, исправления, документация и т.п.) к ним относятся. Подробное содержание каждой версии здесь не приводится.",
+   "source_url": "https://fastapi.tiangolo.com/release-notes/",
+   "source_title": "FastAPI release notes",
+   "version": "0.168.4",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Посмотреть полные описания изменений для каждой версии на отдельной странице релиз‑ноутов FastAPI, чтобы понять, какие новые возможности и исправления были добавлены.",
+   "practical_idea": ""
+  },
+  {
+   "created_at": "2026-12-23T14:03:27+00:00",
+   "category": "Python",
+   "title": "Experimental Just‑In‑Time (JIT) Compiler in Python 3.13",
+   "summary": "Python 3.13 adds a basic JIT compiler (PEP 744). The JIT is included in the release but is disabled by default, with only modest performance gains so far. Future releases are expected to improve its impact.",
+   "explanation": "A JIT compiler translates Python code to machine code while the program runs, making it faster. In 3.13 the feature is present but turned off, so you can try it later when it’s enabled to see speed improvements.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
+   "source_title": "Python 3.13: What's New",
+   "version": "3.13",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Read PEP 744 for detailed design, test the JIT on real‑world code, and follow upcoming Python releases for performance enhancements.",
+   "practical_idea": "When the JIT becomes enabled, run a computational script (e.g., a loop‑heavy program) with the JIT turned on and compare its execution time to the normal interpreter."
+  },
+  {
    "created_at": "2026-12-22T18:03:20+00:00",
    "category": "Render",
    "title": "Обзор документации Render",
@@ -93,6 +123,11 @@
   }
  ],
  "practice": [
+  {
+   "task": "When the JIT becomes enabled, run a computational script (e.g., a loop‑heavy program) with the JIT turned on and compare its execution time to the normal interpreter.",
+   "status": "запланировано",
+   "created_at": "2026-12-23T14:03:27+00:00"
+  },
   {
    "task": "Разверните простой Node.js‑приложение через Quickstart: выберите шаблон, подключите репозиторий GitHub, укажите команду сборки и запустите деплой, затем проверьте доступность через кастомный домен.",
    "status": "запланировано",
