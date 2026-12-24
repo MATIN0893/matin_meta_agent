@@ -2,6 +2,21 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-24T10:03:39+00:00",
+   "category": "Application Security",
+   "title": "Secret scanning adds CrowdStrike and GoDaddy detectors",
+   "summary": "В декабре 2026 года GitHub улучшил функцию secret scanning, добавив новые детекторы для сервисов CrowdStrike и GoDaddy. Теперь система может автоматически находить утечки секретов, связанных с этими провайдерами, в репозиториях пользователей.",
+   "explanation": "Secret scanning — это проверка кода на наличие случайно опубликованных паролей, токенов и других конфиденциальных данных. С новыми детекторами GitHub умеет распознавать такие данные, если они относятся к CrowdStrike или GoDaddy, и предупреждать владельцев репозитория.",
+   "source_url": "https://github.blog/changelog/",
+   "source_title": "GitHub changelog",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить, какие ещё сервисы поддерживаются детекторами secret scanning, и настроить автоматические уведомления о найденных уязвимостях.",
+   "practical_idea": "Включите secret scanning в настройках репозитория и запустите сканирование всех веток, чтобы убедиться, что в коде нет утечек ключей CrowdStrike или GoDaddy."
+  },
+  {
    "created_at": "2026-12-23T14:03:29+00:00",
    "category": "FastAPI",
    "title": "FastAPI Release Notes",
@@ -123,6 +138,11 @@
   }
  ],
  "practice": [
+  {
+   "task": "Включите secret scanning в настройках репозитория и запустите сканирование всех веток, чтобы убедиться, что в коде нет утечек ключей CrowdStrike или GoDaddy.",
+   "status": "запланировано",
+   "created_at": "2026-12-24T10:03:39+00:00"
+  },
   {
    "task": "When the JIT becomes enabled, run a computational script (e.g., a loop‑heavy program) with the JIT turned on and compare its execution time to the normal interpreter.",
    "status": "запланировано",
